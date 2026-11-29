@@ -13,3 +13,6 @@ obj/
 # Generado por GdUnit4 al correr "dotnet test"
 /gdunit4_testadapter*/
 /TestResults/
+
+# Ejecutables exportados (se suben como release, no al repo)
+/build/
