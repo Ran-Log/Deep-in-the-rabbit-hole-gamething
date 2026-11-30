@@ -67,7 +67,7 @@ public partial class ZombieModel : CharacterModel
 			enemy.Hurt += FlashHit;
 		}
 
-		faceIndex = FaceLibrary.TakeNextZombieFace();
+		faceIndex = FaceLibrary.TakeNextFace();
 		SetLook(Skin, PickRandom(ShirtColors), PickRandom(PantsColors), FaceLibrary.Get(faceIndex));
 	}
 

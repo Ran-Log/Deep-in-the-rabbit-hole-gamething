@@ -7,4 +7,4 @@ script = ExtResource("1_light")
 Level = 1
 DisplayName = "Antorchas comunes"
 TorchRange = 11.0
-LampRange = 5.0
+LampRange = 7.0

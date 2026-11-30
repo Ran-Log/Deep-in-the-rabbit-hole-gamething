@@ -17,6 +17,10 @@ public partial class GameEvents : Node
 	[Signal]
 	public delegate void NoteOpenedEventHandler(string text);
 
+	// Un enemigo golpeó al jugador (HitFeedback tiñe la pantalla y la hace temblar).
+	[Signal]
+	public delegate void PlayerHitEventHandler(int damage);
+
 	// El jugador llegó al final del nivel.
 	[Signal]
 	public delegate void LevelCompletedEventHandler();
@@ -42,6 +46,11 @@ public partial class GameEvents : Node
 	public static void OpenNote(string text)
 	{
 		Instance?.EmitSignal(SignalName.NoteOpened, text);
+	}
+
+	public static void PlayerWasHit(int damage)
+	{
+		Instance?.EmitSignal(SignalName.PlayerHit, damage);
 	}
 
 	public static void CompleteLevel()

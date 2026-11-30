@@ -218,6 +218,11 @@ public partial class Enemy : CharacterBody3D, IDamageable
 		targetHealth.TakeDamage(targetIsPlayer ? PlayerDamage : CampDamage);
 		cooldownLeft = AttackCooldown;
 		Attacked?.Invoke();
+
+		if (targetIsPlayer)
+		{
+			GameEvents.PlayerWasHit(PlayerDamage);
+		}
 	}
 
 	private void TryBreakBlockingBlock()

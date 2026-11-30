@@ -11,7 +11,7 @@ public static class FaceLibrary
 
 	private static string[] names;
 	private static readonly Dictionary<string, Texture2D> loaded = new();
-	private static int nextZombieFace;
+	private static int nextFace;
 
 	public static string[] Names => names ??= FindFaces();
 
@@ -51,10 +51,10 @@ public static class FaceLibrary
 		return texture;
 	}
 
-	// Cada zombie nuevo toma la cara siguiente, así van rotando.
-	public static int TakeNextZombieFace()
+	// Cada enemigo nuevo con cara (zombies, hormigas, conejos) toma la siguiente, así van rotando.
+	public static int TakeNextFace()
 	{
-		return nextZombieFace++;
+		return nextFace++;
 	}
 
 	// "face_happy.png" -> "Happy"

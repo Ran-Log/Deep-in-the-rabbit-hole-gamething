@@ -18,5 +18,5 @@ script = ExtResource("1_light")
 Level = 2
 DisplayName = "Antorchas mejoradas"
 TorchRange = 16.0
-LampRange = 7.5
+LampRange = 10.0
 Cost = Array[ExtResource("2_cost")]([SubResource("Resource_coal"), SubResource("Resource_iron")])
