@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://bi5mleqifl51e" path="res://Enemies/Enemy.cs" id="1_enemy"]
+[ext_resource type="Script" uid="uid://chxrdb0ssx83v" path="res://Shared/HealthComponent.cs" id="2_health"]
+[ext_resource type="Script" path="res://Enemies/Behaviors/ZombieBehavior.cs" id="3_behavior"]
+[ext_resource type="Script" path="res://Enemies/ZombieModel.cs" id="4_model"]
+[ext_resource type="Shader" path="res://Assets/PlayerModel/face.gdshader" id="5_face"]
+[ext_resource type="PackedScene" path="res://Assets/PlayerModel/player_model.glb" id="6_glb"]
+
+[sub_resource type="CapsuleShape3D" id="Shape_body"]
+radius = 0.45
+height = 1.9
+
+[node name="Zombie" type="CharacterBody3D" node_paths=PackedStringArray("Health", "Behavior")]
+script = ExtResource("1_enemy")
+Health = NodePath("Health")
+Behavior = NodePath("Behavior")
+DisplayName = "un zombie"
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-0.65, 0, 0, 0, 0.65, 0, 0, 0, -0.65, 0, -0.95, 0)
+script = ExtResource("4_model")
+FaceShader = ExtResource("5_face")
+FaceGlow = 0.6
+FaceMovement = false
+
+[node name="Mesh" parent="Model" instance=ExtResource("6_glb")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")
+MaxHealth = 6
+
+[node name="Behavior" type="Node" parent="."]
+script = ExtResource("3_behavior")

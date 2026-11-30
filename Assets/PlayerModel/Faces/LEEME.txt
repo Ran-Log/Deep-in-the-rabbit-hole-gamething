@@ -1,0 +1,16 @@
+Caras de los personajes
+=======================
+
+Deja aquí tus caras como PNG y aparecen solas en el juego:
+- En el menú principal > Personaje (flechas < >), para el jugador.
+- En los zombies: cada zombie nuevo toma la cara siguiente de esta carpeta.
+
+Formato:
+- Cuadrado (ej. 32x32, 64x64 o 256x256).
+- Fondo transparente: donde es transparente se ve el color de piel.
+- Todo el PNG cubre el frente de la cabeza. Arriba = parte de arriba de la cabeza.
+- Pixel art queda nítido (se dibuja sin suavizado).
+- Guía: Assets/PlayerModel/Source/face_template.png
+
+Se ordenan por nombre de archivo. Si el nombre empieza con "face_", en el menú
+se muestra sin eso (face_happy.png -> "Happy").

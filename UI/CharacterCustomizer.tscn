@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/CharacterCustomizer.cs" id="1_custom"]
+[ext_resource type="PackedScene" path="res://Player/player_model.tscn" id="2_model"]
+
+[sub_resource type="Environment" id="Env_preview"]
+background_mode = 1
+background_color = Color(0, 0, 0, 0)
+ambient_light_source = 2
+ambient_light_color = Color(0.65, 0.62, 0.6, 1)
+ambient_light_energy = 0.8
+
+[node name="CharacterCustomizer" type="Control" node_paths=PackedStringArray("SkinPicker", "ShirtPicker", "PantsPicker", "PreviousFaceButton", "NextFaceButton", "FaceLabel", "RandomButton", "DoneButton", "PreviewPivot")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_custom")
+SkinPicker = NodePath("Center/HBox/Options/SkinRow/SkinPicker")
+ShirtPicker = NodePath("Center/HBox/Options/ShirtRow/ShirtPicker")
+PantsPicker = NodePath("Center/HBox/Options/PantsRow/PantsPicker")
+PreviousFaceButton = NodePath("Center/HBox/Options/FaceRow/PreviousFaceButton")
+NextFaceButton = NodePath("Center/HBox/Options/FaceRow/NextFaceButton")
+FaceLabel = NodePath("Center/HBox/Options/FaceRow/FaceLabel")
+RandomButton = NodePath("Center/HBox/Options/RandomButton")
+DoneButton = NodePath("Center/HBox/Options/DoneButton")
+PreviewPivot = NodePath("Center/HBox/Preview/SubViewport/Pivot")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.05, 0.045, 1)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBox" type="HBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="Preview" type="SubViewportContainer" parent="Center/HBox"]
+custom_minimum_size = Vector2(340, 480)
+layout_mode = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Center/HBox/Preview"]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(340, 480)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Center/HBox/Preview/SubViewport"]
+environment = SubResource("Env_preview")
+
+[node name="Camera3D" type="Camera3D" parent="Center/HBox/Preview/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 6)
+fov = 34.0
+
+[node name="Light" type="DirectionalLight3D" parent="Center/HBox/Preview/SubViewport"]
+transform = Transform3D(0.8192, -0.3687, 0.4394, 0, 0.766, 0.6428, -0.5736, -0.5265, 0.6275, 0, 4, 0)
+light_energy = 1.2
+
+[node name="Pivot" type="Node3D" parent="Center/HBox/Preview/SubViewport"]
+
+[node name="PlayerModel" parent="Center/HBox/Preview/SubViewport/Pivot" instance=ExtResource("2_model")]
+
+[node name="Options" type="VBoxContainer" parent="Center/HBox"]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Center/HBox/Options"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.55, 1)
+theme_override_font_sizes/font_size = 40
+text = "Tu personaje"
+
+[node name="SkinRow" type="HBoxContainer" parent="Center/HBox/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/HBox/Options/SkinRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Piel"
+
+[node name="SkinPicker" type="ColorPickerButton" parent="Center/HBox/Options/SkinRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+edit_alpha = false
+
+[node name="ShirtRow" type="HBoxContainer" parent="Center/HBox/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/HBox/Options/ShirtRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Polera"
+
+[node name="ShirtPicker" type="ColorPickerButton" parent="Center/HBox/Options/ShirtRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+edit_alpha = false
+
+[node name="PantsRow" type="HBoxContainer" parent="Center/HBox/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/HBox/Options/PantsRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Pantalón"
+
+[node name="PantsPicker" type="ColorPickerButton" parent="Center/HBox/Options/PantsRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+edit_alpha = false
+
+[node name="FaceRow" type="HBoxContainer" parent="Center/HBox/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/HBox/Options/FaceRow"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Cara"
+
+[node name="PreviousFaceButton" type="Button" parent="Center/HBox/Options/FaceRow"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "<"
+
+[node name="FaceLabel" type="Label" parent="Center/HBox/Options/FaceRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "Default  1/3"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="NextFaceButton" type="Button" parent="Center/HBox/Options/FaceRow"]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = ">"
+
+[node name="Spacer" type="Control" parent="Center/HBox/Options"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="RandomButton" type="Button" parent="Center/HBox/Options"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Aleatorio"
+
+[node name="DoneButton" type="Button" parent="Center/HBox/Options"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Listo"
