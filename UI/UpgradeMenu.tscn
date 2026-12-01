@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://UI/UpgradeMenu.cs" id="1_menu"]
 
 [node name="UpgradeMenu" type="CanvasLayer" node_paths=PackedStringArray("Panel", "RowsContainer", "CloseButton")]
+layer = 3
 script = ExtResource("1_menu")
 Panel = NodePath("Panel")
 RowsContainer = NodePath("Panel/Margin/VBoxContainer/Rows")
@@ -42,7 +43,7 @@ text = "Estación de mejora   [Esc] cerrar"
 
 [node name="Rows" type="VBoxContainer" parent="Panel/Margin/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 10
 
 [node name="CloseButton" type="Button" parent="Panel/Margin/VBoxContainer"]
 layout_mode = 2

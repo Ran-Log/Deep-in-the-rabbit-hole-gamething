@@ -57,7 +57,7 @@ public partial class MiningComponent : Node3D
 	// Sin equipo (escenas sueltas, tests viejos) se comporta como con el pico.
 	private string ItemInHand => Equipment != null ? Equipment.ItemInHand : ItemCatalog.Pickaxe;
 
-	// BuildComponent lo apaga mientras se construye, para que el clic no haga las dos cosas.
+	// BuildComponent lo apaga con un material de construcción en la mano, para que el clic no haga las dos cosas.
 	public bool Enabled
 	{
 		get => enabled;

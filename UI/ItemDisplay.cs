@@ -3,8 +3,8 @@ using Godot;
 
 /// <summary>
 /// Cómo se muestra un ítem en la UI (mochila y hotbar): su ícono y su nombre. Sin archivos en
-/// disco: los minerales usan la textura de su bloque (MineralTextureFactory); el pico y la espada
-/// se dibujan en pixel art desde un patrón de texto, con el color de su nivel.
+/// disco: los minerales usan la textura de su bloque (MineralTextureFactory); el pico, la espada
+/// y la trampa se dibujan en pixel art desde un patrón de texto (el pico y la espada, con el color de su nivel).
 /// </summary>
 public static class ItemDisplay
 {
@@ -51,6 +51,28 @@ public static class ItemDisplay
 		"................",
 	};
 
+	// Pinchos (H) sobre una base (G) de madera (S).
+	private static readonly string[] TrapPattern =
+	{
+		"................",
+		"................",
+		"................",
+		"................",
+		"..H...H..H...H..",
+		"..H...H..H...H..",
+		".HHH.HHHHHH.HHH.",
+		".HHH.HHHHHH.HHH.",
+		"GGGGGGGGGGGGGGGG",
+		"GGGGGGGGGGGGGGGG",
+		"SSSSSSSSSSSSSSSS",
+		"SSSSSSSSSSSSSSSS",
+		"................",
+		"................",
+		"................",
+		"................",
+	};
+
+	private static readonly Color SpikeColor = new Color(0.75f, 0.75f, 0.78f);
 	private static readonly Color HandleColor = new Color(0.45f, 0.3f, 0.16f);
 	private static readonly Color GuardColor = new Color(0.25f, 0.22f, 0.2f);
 	private static readonly Color FoodColor = new Color(0.85f, 0.55f, 0.25f);
@@ -94,6 +116,7 @@ public static class ItemDisplay
 			// Sin espada forjada se dibuja la de hierro (la casilla sale en gris igual).
 			ItemCatalog.Sword => Cached($"sword_{weapon}", () => FromPattern(SwordPattern, SwordBlades.GetValueOrDefault(weapon, SwordBlades[WeaponTier.Iron]))),
 			ItemCatalog.Water => Cached("water", () => Flat(WaterColor)),
+			ItemCatalog.Trap => Cached("trap", () => FromPattern(TrapPattern, SpikeColor)),
 			_ => Cached("food", () => Flat(FoodColor)),
 		};
 	}

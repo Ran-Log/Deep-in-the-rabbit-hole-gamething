@@ -1,23 +1,25 @@
 using Godot;
 
 /// <summary>
-/// Modo construcción (GDD 2.1.8): B abre o cierra, 1/2 eligen qué construir,
-/// un fantasma verde o rojo muestra dónde iría y el clic lo coloca.
-/// Dónde se puede y cuánto cuesta lo decide cada IStructurePlacer.
+/// Construir (GDD 2.1.8) con lo que hay en la mano (spec 202d): piedra = barricada,
+/// carbón = antorcha, trampa = trampa. Un fantasma verde o rojo muestra dónde iría y el
+/// clic lo coloca. Dónde se puede y cuánto cuesta lo decide cada IStructurePlacer.
 /// </summary>
 public partial class BuildComponent : Node3D
 {
-	// Una entrada del menú: nombre, costo (texto) y el grupo del nodo que la coloca.
+	// Una construcción: qué ítem en la mano la activa, su costo (texto) y el grupo del nodo que la coloca.
 	public readonly struct BuildOption
 	{
 		public readonly string Name;
+		public readonly string ItemId;
 		public readonly string CostText;
 		public readonly string PlacerGroup;
 		public readonly Vector3 GhostSize;
 
-		public BuildOption(string name, string costText, string placerGroup, Vector3 ghostSize)
+		public BuildOption(string name, string itemId, string costText, string placerGroup, Vector3 ghostSize)
 		{
 			Name = name;
+			ItemId = itemId;
 			CostText = costText;
 			PlacerGroup = placerGroup;
 			GhostSize = ghostSize;
@@ -26,14 +28,16 @@ public partial class BuildComponent : Node3D
 
 	public static readonly BuildOption[] Options =
 	{
-		new BuildOption("Barricada", $"{UpgradeTable.DefenseStoneCost} Piedra · solo en el campamento", CampDefenses.Group, new Vector3(2.02f, 2.02f, 2.02f)),
-		new BuildOption("Antorcha", $"{UpgradeTable.TorchCoalCost} Carbón · en cualquier suelo", TorchPlacer.Group, new Vector3(0.5f, 2.0f, 0.5f)),
-		new BuildOption("Trampa de pinchos", $"{UpgradeTable.FormatCost(UpgradeTable.TrapCost)} · suelo del campamento", TrapPlacer.Group, new Vector3(1.8f, 0.4f, 1.8f)),
+		new BuildOption("Barricada", ItemCatalog.IdOf(MineralType.Stone), $"{UpgradeTable.DefenseStoneCost} Piedra · solo en el campamento", CampDefenses.Group, new Vector3(2.02f, 2.02f, 2.02f)),
+		new BuildOption("Antorcha", ItemCatalog.IdOf(MineralType.Coal), $"{UpgradeTable.TorchCoalCost} Carbón · en cualquier suelo", TorchPlacer.Group, new Vector3(0.5f, 2.0f, 0.5f)),
+		new BuildOption("Trampa de pinchos", ItemCatalog.Trap, "1 trampa (se fabrica en la estación) · suelo del campamento", TrapPlacer.Group, new Vector3(1.8f, 0.4f, 1.8f)),
 	};
 
+	// Se activa o se apaga al cambiar lo que hay en la mano.
 	[Signal]
 	public delegate void BuildModeChangedEventHandler(bool active);
 
+	// index = posición en Options, o -1 si no se construye nada.
 	[Signal]
 	public delegate void SelectionChangedEventHandler(int index);
 
@@ -46,6 +50,8 @@ public partial class BuildComponent : Node3D
 	[Export] public Camera3D Camera;
 	[Export] public CollisionObject3D ExcludedBody;
 	[Export] public MiningComponent Mining;
+	// Avisa qué hay en la mano.
+	[Export] public HotbarComponent Hotbar;
 
 	[ExportGroup("Construcción")]
 	// Metros desde el jugador (CrosshairRay suma la distancia de la cámara).
@@ -55,52 +61,37 @@ public partial class BuildComponent : Node3D
 	[Export] public Color ValidColor = new Color(0.3f, 1.0f, 0.4f, 0.35f);
 	[Export] public Color InvalidColor = new Color(1.0f, 0.3f, 0.3f, 0.35f);
 
-	private bool active;
-	private int selected;
+	private int selected = -1;
 	private MeshInstance3D ghost;
 	private BoxMesh ghostMesh;
 	private StandardMaterial3D ghostMaterial;
 
-	public bool IsActive => active;
+	public bool IsActive => selected >= 0;
 
 	public int Selected => selected;
 
 	public override void _Ready()
 	{
 		CreateGhost();
+
+		if (Hotbar != null)
+		{
+			Hotbar.SelectionChanged += OnHandChanged;
+			OnHandChanged(Hotbar.ItemInHand);
+		}
 	}
 
-	public override void _UnhandledInput(InputEvent @event)
+	public override void _ExitTree()
 	{
-		if (!UiState.PlayerHasControl)
+		if (Hotbar != null)
 		{
-			return;
-		}
-
-		if (@event.IsActionPressed("build"))
-		{
-			SetActive(!active);
-			return;
-		}
-
-		if (!active)
-		{
-			return;
-		}
-
-		// build_option_1, build_option_2... una acción por opción del menú.
-		for (int i = 0; i < Options.Length; i++)
-		{
-			if (@event.IsActionPressed($"build_option_{i + 1}"))
-			{
-				Select(i);
-			}
+			Hotbar.SelectionChanged -= OnHandChanged;
 		}
 	}
 
 	public override void _PhysicsProcess(double delta)
 	{
-		if (!active)
+		if (!IsActive)
 		{
 			return;
 		}
@@ -128,23 +119,41 @@ public partial class BuildComponent : Node3D
 		}
 	}
 
-	private void SetActive(bool value)
+	/// <summary>Qué construcción activa <paramref name="itemId"/>, o -1 si con eso no se construye.</summary>
+	public static int OptionIndexFor(string itemId)
 	{
-		active = value;
-		ghost.Visible = false;
-
-		if (Mining != null)
-		{
-			Mining.Enabled = !active;
-		}
-
-		EmitSignal(SignalName.BuildModeChanged, active);
+		return System.Array.FindIndex(Options, option => option.ItemId == itemId);
 	}
 
-	private void Select(int index)
+	// Público para los tests (también lo llama la señal de la hotbar). "" o null = mano vacía.
+	public void OnHandChanged(string itemId)
 	{
-		selected = Mathf.Clamp(index, 0, Options.Length - 1);
-		ghostMesh.Size = Options[selected].GhostSize;
+		int next = OptionIndexFor(itemId);
+
+		if (next == selected)
+		{
+			return;
+		}
+
+		bool wasActive = IsActive;
+		selected = next;
+		ghost.Visible = false;
+
+		if (IsActive)
+		{
+			ghostMesh.Size = Options[selected].GhostSize;
+		}
+
+		// Con un material en la mano el clic construye: no debe además golpear el bloque.
+		if (Mining != null)
+		{
+			Mining.Enabled = !IsActive;
+		}
+
+		if (wasActive != IsActive)
+		{
+			EmitSignal(SignalName.BuildModeChanged, IsActive);
+		}
 
 		EmitSignal(SignalName.SelectionChanged, selected);
 	}

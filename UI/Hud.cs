@@ -110,7 +110,7 @@ public partial class Hud : CanvasLayer
 
 		OnTargetLost();
 		OnPromptChanged("");
-		OnBuildModeChanged(false);
+		OnBuildModeChanged(Build?.IsActive == true);
 		SetNoteVisible(false);
 		RefreshStatus();
 
@@ -267,35 +267,24 @@ public partial class Hud : CanvasLayer
 			BuildHintLabel.Visible = active;
 		}
 
-		RefreshBuildMenu();
+		RefreshBuildHint();
 	}
 
 	private void OnBuildSelectionChanged(int index)
 	{
-		RefreshBuildMenu();
+		RefreshBuildHint();
 	}
 
-	// Sale de BuildComponent.Options: una construcción nueva aparece sola.
-	private void RefreshBuildMenu()
+	// Qué se construye con lo que hay en la mano y cuánto cuesta (sale de BuildComponent.Options).
+	private void RefreshBuildHint()
 	{
-		if (BuildHintLabel == null)
+		if (BuildHintLabel == null || Build == null || !Build.IsActive)
 		{
 			return;
 		}
 
-		var text = new System.Text.StringBuilder("CONSTRUIR   [B] cerrar\n");
-		int selected = Build?.Selected ?? 0;
-
-		for (int i = 0; i < BuildComponent.Options.Length; i++)
-		{
-			BuildComponent.BuildOption option = BuildComponent.Options[i];
-			string marker = i == selected ? "►" : "  ";
-
-			text.Append($"{marker} [{i + 1}] {option.Name} — {option.CostText}\n");
-		}
-
-		text.Append("Clic izquierdo: colocar");
-		BuildHintLabel.Text = text.ToString();
+		BuildComponent.BuildOption option = BuildComponent.Options[Build.Selected];
+		BuildHintLabel.Text = $"CONSTRUIR: {option.Name}\n{option.CostText}\nClic izquierdo: colocar";
 	}
 
 	private void OnMessagePosted(string text)

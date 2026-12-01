@@ -155,8 +155,11 @@ public class CampTest
 		ISceneRunner runner = ISceneRunner.Load(root, autoFree: true);
 		await runner.AwaitIdleFrame();
 
-		WorldState.Instance.TryAddItem(IronId, 2);
-		WorldState.Instance.TryAddItem(StoneId, 2);
+		// Desde la 202d la trampa se fabrica en la estación y se coloca como ítem.
+		if (WorldState.Instance.GetItemCount(ItemCatalog.Trap) == 0)
+		{
+			AssertThat(WorldState.Instance.TryAddItem(ItemCatalog.Trap)).IsTrue();
+		}
 
 		AssertThat(placer.CanPlace(new Vector3I(2, 0, 2), true, out _)).IsTrue();
 		AssertThat(placer.CanPlace(new Vector3I(20, 0, 20), true, out _)).IsFalse();

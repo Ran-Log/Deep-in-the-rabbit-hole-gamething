@@ -2,8 +2,9 @@ using Godot;
 using System.Linq;
 
 /// <summary>
-/// Trampas que construye el jugador (B, luego 3). Solo en el suelo del campamento: la zona
-/// la decide CampDefenses. Igual que las barricadas: no se descargan y se guardan en WorldState.
+/// Trampas que coloca el jugador con una trampa en la mano (spec 202d; se fabrican en la
+/// estación). Solo en el suelo del campamento: la zona la decide CampDefenses. Igual que las
+/// barricadas: no se descargan y se guardan en WorldState.
 /// </summary>
 public partial class TrapPlacer : Node3D, IStructurePlacer
 {
@@ -61,9 +62,9 @@ public partial class TrapPlacer : Node3D, IStructurePlacer
 			return false;
 		}
 
-		if (!WorldState.Instance.HasItems(UpgradeTable.TrapCost))
+		if (WorldState.Instance.GetItemCount(ItemCatalog.Trap) <= 0)
 		{
-			reason = $"Necesitas {UpgradeTable.FormatCost(UpgradeTable.TrapCost)}";
+			reason = "No te quedan trampas: fabrícalas en la estación";
 			return false;
 		}
 
@@ -79,7 +80,7 @@ public partial class TrapPlacer : Node3D, IStructurePlacer
 			return false;
 		}
 
-		WorldState.Instance.TrySpend(UpgradeTable.TrapCost);
+		WorldState.Instance.RemoveItem(ItemCatalog.Trap);
 		SpikeTrap trap = SpawnTrap(cell, 0);
 		WorldState.Instance.SetTrap(cell, trap.UsesLeft);
 
