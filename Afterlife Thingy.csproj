@@ -27,6 +27,8 @@
 
   <ItemGroup Condition=" '$(Configuration)' == 'ExportRelease' ">
     <Compile Remove="Tests/Integration/**/*.cs" />
+    <!-- Herramientas locales (capturas, trailer): no son parte del juego. -->
+    <Compile Remove="Tools/**/*.cs" />
     <!-- Lo genera el adaptador de GdUnit4 al correr los tests; usa sus paquetes. -->
     <Compile Remove="gdunit4_testadapter*/**/*.cs" />
   </ItemGroup>
