@@ -6,6 +6,10 @@ using Godot;
 /// </summary>
 public partial class Torch : Interactable
 {
+	// El jugador la encendió o la apagó con E (lo escucha el audio).
+	[Signal]
+	public delegate void LitChangedEventHandler(bool lit);
+
 	[ExportCategory("Torch")]
 	[ExportGroup("Referencias")]
 	[Export] public OmniLight3D Light;
@@ -60,6 +64,7 @@ public partial class Torch : Interactable
 	public override void Interact(Player player)
 	{
 		SetLit(!lit);
+		EmitSignal(SignalName.LitChanged, lit);
 	}
 
 	private void SetLit(bool value)

@@ -30,6 +30,7 @@
     <Compile Include="../../Systems/Hotbar.cs" Link="Hotbar.cs" />
     <Compile Include="../../Player/HandRules.cs" Link="HandRules.cs" />
     <Compile Include="../../Player/HeldItemRules.cs" Link="HeldItemRules.cs" />
+    <Compile Include="../../Player/Footsteps.cs" Link="Footsteps.cs" />
     <Compile Include="../../Player/WeaponTier.cs" Link="WeaponTier.cs" />
     <Compile Include="../../World/Props/ChestLoot.cs" Link="ChestLoot.cs" />
     <Compile Include="../../World/Rooms/ExitHint.cs" Link="ExitHint.cs" />

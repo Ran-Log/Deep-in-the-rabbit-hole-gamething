@@ -22,6 +22,9 @@ public class AudioManagerTest
 			audio.EnemyHit, audio.EnemyDeath, audio.PlayerHurt, audio.PlayerDeath,
 			audio.ChestOpen, audio.NoteOpen, audio.Eat, audio.Upgrade, audio.Build,
 			audio.NightFalls, audio.Explosion, audio.Victory, audio.UiClick, audio.DayAmbience, audio.NightAmbience,
+			// Spec 203.
+			audio.BedRest, audio.TorchToggle, audio.ItemDrop, audio.Footstep, audio.UiHover,
+			audio.BackpackOpen, audio.StationOpen, audio.PageFlip, audio.BookClose,
 		};
 
 		foreach (AudioStream sound in sounds)
@@ -40,6 +43,78 @@ public class AudioManagerTest
 		button.EmitSignal(BaseButton.SignalName.Pressed);
 
 		AssertThat(AudioManager.Instance.LastPlayed).IsSame(AudioManager.Instance.UiClick);
+	}
+
+	// --- Spec 203: interacciones, pantallas y pasos ---
+
+	[TestCase]
+	public async Task AbrirLaMochilaSuenaATela()
+	{
+		var inventory = GD.Load<PackedScene>("res://UI/InventoryScreen.tscn").Instantiate<InventoryScreen>();
+		ISceneRunner runner = ISceneRunner.Load(inventory, autoFree: true);
+		await runner.AwaitIdleFrame();
+
+		inventory.SetOpen(true);
+		AssertThat(AudioManager.Instance.LastPlayed).IsSame(AudioManager.Instance.BackpackOpen);
+
+		inventory.SetOpen(false);
+	}
+
+	[TestCase]
+	public async Task EncenderUnaAntorchaSuena()
+	{
+		var torch = GD.Load<PackedScene>("res://World/Props/Torch.tscn").Instantiate<Torch>();
+		ISceneRunner runner = ISceneRunner.Load(torch, autoFree: true);
+		await runner.AwaitIdleFrame();
+
+		torch.Interact(null);
+
+		AssertThat(AudioManager.Instance.LastPlayed).IsSame(AudioManager.Instance.TorchToggle);
+	}
+
+	[TestCase]
+	public async Task CadaPasoSuena()
+	{
+		var steps = new FootstepComponent { Body = new CharacterBody3D() };
+		steps.AddChild(steps.Body);
+		ISceneRunner runner = ISceneRunner.Load(steps, autoFree: true);
+		await runner.AwaitIdleFrame();
+
+		steps.EmitSignal(FootstepComponent.SignalName.Stepped);
+
+		AssertThat(AudioManager.Instance.LastPlayed).IsSame(AudioManager.Instance.Footstep);
+	}
+
+	[TestCase]
+	public async Task PasarElMouseSobreUnBotonSuenaSoloSiEstaHabilitado()
+	{
+		var button = new Button { Disabled = true };
+		ISceneRunner runner = ISceneRunner.Load(button, autoFree: true);
+		await runner.AwaitIdleFrame();
+
+		AudioManager.Instance.Play(AudioManager.Instance.UiClick);
+		button.EmitSignal(Control.SignalName.MouseEntered);
+		AssertThat(AudioManager.Instance.LastPlayed).IsSame(AudioManager.Instance.UiClick);
+
+		button.Disabled = false;
+		button.EmitSignal(Control.SignalName.MouseEntered);
+		AssertThat(AudioManager.Instance.LastPlayed).IsSame(AudioManager.Instance.UiHover);
+	}
+
+	[TestCase]
+	public async Task SoloLasMejorasRealesSuenan()
+	{
+		var equipment = new PlayerEquipment();
+		ISceneRunner runner = ISceneRunner.Load(equipment, autoFree: true);
+		await runner.AwaitIdleFrame();
+
+		// Cargar o empezar una partida cambia el equipo sin que sea una mejora: no suena.
+		AudioManager.Instance.Play(AudioManager.Instance.UiClick);
+		equipment.EmitSignal(PlayerEquipment.SignalName.ToolChanged, (int)ToolTier.Advanced);
+		AssertThat(AudioManager.Instance.LastPlayed).IsSame(AudioManager.Instance.UiClick);
+
+		WorldState.Instance.EmitSignal(WorldState.SignalName.Upgraded, UpgradeTable.CampLine, 1);
+		AssertThat(AudioManager.Instance.LastPlayed).IsSame(AudioManager.Instance.Upgrade);
 	}
 
 	[TestCase]

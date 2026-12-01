@@ -7,6 +7,10 @@ using Godot;
 /// </summary>
 public partial class WorldMap : CanvasLayer
 {
+	// Se abrió o cerró el mapa grande (lo escucha el audio).
+	[Signal]
+	public delegate void FullMapToggledEventHandler(bool open);
+
 	[ExportCategory("WorldMap")]
 	[ExportGroup("Referencias")]
 	[Export] public Player Player;
@@ -123,6 +127,8 @@ public partial class WorldMap : CanvasLayer
 		{
 			Minimap.Visible = !FullMap.Visible;
 		}
+
+		EmitSignal(SignalName.FullMapToggled, FullMap.Visible);
 	}
 
 	// Para los tests: el color con que quedó pintada una celda.
