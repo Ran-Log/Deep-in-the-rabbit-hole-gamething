@@ -42,7 +42,7 @@ public partial class InteractionComponent : Node3D
 
 		if (current != null
 			&& !string.IsNullOrEmpty(prompt)
-			&& CrosshairRay.PlayerHasControl()
+			&& UiState.PlayerHasControl
 			&& Input.IsActionJustPressed("interact"))
 		{
 			current.Interact(Player);

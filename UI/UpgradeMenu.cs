@@ -78,7 +78,7 @@ public partial class UpgradeMenu : CanvasLayer
 
 		equipment = playerEquipment;
 		Panel.Visible = true;
-		Input.MouseMode = Input.MouseModeEnum.Visible;
+		UiState.Open(this);
 		Refresh();
 	}
 
@@ -90,7 +90,7 @@ public partial class UpgradeMenu : CanvasLayer
 		}
 
 		Panel.Visible = false;
-		Input.MouseMode = Input.MouseModeEnum.Captured;
+		UiState.Close(this);
 	}
 
 	// Público para los tests: lo mismo que apretar "Mejorar" en esa fila.

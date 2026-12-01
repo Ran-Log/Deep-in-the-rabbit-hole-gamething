@@ -56,7 +56,7 @@ public partial class LampComponent : Node
 	// Solo lee la tecla (clase 8: ProcessInput separado de UpdateState).
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (@event.IsActionPressed("toggle_lamp") && CrosshairRay.PlayerHasControl())
+		if (@event.IsActionPressed("toggle_lamp") && UiState.PlayerHasControl)
 		{
 			Toggle();
 		}

@@ -66,29 +66,8 @@ public partial class CameraRig : Node3D
 
 	public override void _Input(InputEvent @event)
 	{
-		// ESC libera el mouse
-		if (@event.IsActionPressed("ui_cancel"))
-		{
-			Input.MouseMode = Input.MouseModeEnum.Visible;
-			return;
-		}
-
-		// Si el mouse está libre, clic izquierdo vuelve a capturarlo
-		if (@event is InputEventMouseButton mouseButton)
-		{
-			if (
-				mouseButton.ButtonIndex == MouseButton.Left &&
-				mouseButton.Pressed &&
-				Input.MouseMode != Input.MouseModeEnum.Captured
-			)
-			{
-				Input.MouseMode = Input.MouseModeEnum.Captured;
-				return;
-			}
-		}
-
-		// No mover cámara si el mouse está libre
-		if (Input.MouseMode != Input.MouseModeEnum.Captured)
+		// Con una pantalla abierta el mouse es de la UI (lo liberan y capturan las pantallas, vía UiState).
+		if (!UiState.PlayerHasControl)
 		{
 			return;
 		}

@@ -20,7 +20,7 @@ public partial class EatComponent : Node
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (!CrosshairRay.PlayerHasControl())
+		if (!UiState.PlayerHasControl)
 		{
 			return;
 		}

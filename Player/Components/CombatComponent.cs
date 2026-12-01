@@ -37,7 +37,7 @@ public partial class CombatComponent : Node3D
 		resistedMessageLeft = Mathf.Max(0.0f, resistedMessageLeft - (float)delta);
 
 		if (cooldownLeft > 0.0f
-			|| !CrosshairRay.PlayerHasControl()
+			|| !UiState.PlayerHasControl
 			|| !Input.IsActionPressed("mine"))
 		{
 			return;

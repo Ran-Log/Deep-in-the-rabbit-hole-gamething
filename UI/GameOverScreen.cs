@@ -118,7 +118,7 @@ public partial class GameOverScreen : CanvasLayer
 
 		SetPanelVisible(true);
 		GetTree().Paused = true;
-		Input.MouseMode = Input.MouseModeEnum.Visible;
+		UiState.Open(this);
 	}
 
 	private void OnRestartPressed()
