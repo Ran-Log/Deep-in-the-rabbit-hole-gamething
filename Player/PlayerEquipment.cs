@@ -1,9 +1,9 @@
 using Godot;
 
 /// <summary>
-/// Equipamiento del jugador: pico, arma y nivel de las antorchas (GDD 2.1.4). Los niveles
-/// se guardan en WorldState; minar y pelear le preguntan el daño a este nodo.
-/// Sin arma se pelea con el pico (GDD 2.1.7: "usa su herramienta o arma equipada").
+/// Equipamiento del jugador: pico, arma, nivel de las antorchas (GDD 2.1.4) y lo que tiene en la
+/// mano (la casilla de la hotbar). Todo se guarda en WorldState; minar y pelear le preguntan a
+/// este nodo. Se pelea con lo que hay en la mano (GDD 2.1.7, reglas en HandRules).
 /// </summary>
 public partial class PlayerEquipment : Node
 {
@@ -20,6 +20,8 @@ public partial class PlayerEquipment : Node
 	[ExportGroup("Combate")]
 	// Daño extra del pico contra enemigos, sumado a su daño de minado.
 	[Export] public int CombatBonusDamage = 1;
+	// Golpe con la mano vacía, un material o la espada sin forjar.
+	[Export] public int FistDamage = 1;
 
 	public ToolTier Tool => WorldState.Instance?.Tool ?? ToolTier.Basic;
 
@@ -33,8 +35,15 @@ public partial class PlayerEquipment : Node
 
 	public int WeaponDamage => GameData.Weapon(Weapon)?.Damage ?? 0;
 
-	// Se pelea con lo que pegue más fuerte: el arma o el pico.
-	public int CombatDamage => Mathf.Max(PickaxeCombatDamage, WeaponDamage);
+	// La casilla seleccionada de la hotbar; null = mano vacía.
+	public string ItemInHand => WorldState.Instance?.SelectedHotbarItem;
+
+	public int CombatDamage => CombatDamageWith(ItemInHand);
+
+	public int CombatDamageWith(string itemInHand)
+	{
+		return HandRules.CombatDamage(itemInHand, PickaxeCombatDamage, WeaponDamage, FistDamage);
+	}
 
 	public override void _Ready()
 	{

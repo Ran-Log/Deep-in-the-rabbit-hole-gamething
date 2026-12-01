@@ -10,42 +10,19 @@ using static GdUnit4.Assertions;
 [RequireGodotRuntime]
 public class HotbarTest
 {
-	private string[] savedSlots;
-	private int savedSelected;
+	private HotbarSnapshot snapshot;
 
 	[BeforeTest]
 	public void SaveHotbar()
 	{
-		WorldState world = WorldState.Instance;
-		savedSlots = new string[Hotbar.Size];
-
-		for (int i = 0; i < Hotbar.Size; i++)
-		{
-			savedSlots[i] = world.GetHotbarItem(i);
-		}
-
-		savedSelected = world.HotbarSelected;
-
-		// Punto de partida conocido: el pico en la 1, seleccionada, y el resto vacías.
-		for (int i = 0; i < Hotbar.Size; i++)
-		{
-			world.AssignHotbarSlot(i, i == 0 ? ItemCatalog.Pickaxe : null);
-		}
-
-		world.SelectHotbarSlot(0);
+		snapshot = new HotbarSnapshot();
+		HotbarSnapshot.ResetToNewGame();
 	}
 
 	[AfterTest]
 	public void RestoreHotbar()
 	{
-		WorldState world = WorldState.Instance;
-
-		for (int i = 0; i < Hotbar.Size; i++)
-		{
-			world.AssignHotbarSlot(i, savedSlots[i]);
-		}
-
-		world.SelectHotbarSlot(savedSelected);
+		snapshot.Restore();
 	}
 
 	[TestCase]

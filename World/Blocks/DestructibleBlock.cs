@@ -30,14 +30,24 @@ public partial class DestructibleBlock : StaticBody3D
 	// Se puede apagar para bloques decorativos fuera de la grilla.
 	[Export] public bool AlignToGrid = true;
 
+	[ExportGroup("Visual")]
+	// Destello cuando un golpe no entra (no es el pico, o el pico no alcanza).
+	[Export] public Color RejectedFlashColor = new Color(1.0f, 0.15f, 0.15f, 0.55f);
+	[Export] public float RejectedFlashSeconds = 0.25f;
+
 	private int health;
 	private Vector3I cell;
 	private bool registered;
+	private bool highlighted;
 	private Material highlightOverlay;
+	private StandardMaterial3D rejectedOverlay;
+	private Tween flashTween;
 
 	public Vector3I Cell => cell;
 
 	public int Health => health;
+
+	public bool IsFlashing => flashTween != null && flashTween.IsRunning();
 
 	public string Label => string.IsNullOrEmpty(DisplayName)
 		? ItemCatalog.DisplayName(ItemCatalog.IdOf(Mineral))
@@ -92,14 +102,46 @@ public partial class DestructibleBlock : StaticBody3D
 	}
 
 	/// <summary>Resalta el bloque apuntado, sin duplicar su material base.</summary>
-	public void SetHighlighted(bool highlighted)
+	public void SetHighlighted(bool value)
+	{
+		highlighted = value;
+
+		// Si está destellando, el resaltado se aplica cuando termine el destello.
+		if (!IsFlashing)
+		{
+			ApplyOverlay();
+		}
+	}
+
+	/// <summary>Destello rojo que se desvanece: el golpe no entró.</summary>
+	public void FlashRejected()
 	{
 		if (MeshInstance == null)
 		{
 			return;
 		}
 
-		MeshInstance.MaterialOverlay = highlighted ? GetHighlightOverlay() : null;
+		rejectedOverlay ??= new StandardMaterial3D
+		{
+			Transparency = BaseMaterial3D.TransparencyEnum.Alpha,
+			ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded,
+		};
+
+		rejectedOverlay.AlbedoColor = RejectedFlashColor;
+		MeshInstance.MaterialOverlay = rejectedOverlay;
+
+		flashTween?.Kill();
+		flashTween = CreateTween();
+		flashTween.TweenProperty(rejectedOverlay, "albedo_color:a", 0.0f, RejectedFlashSeconds);
+		flashTween.Finished += ApplyOverlay;
+	}
+
+	private void ApplyOverlay()
+	{
+		if (MeshInstance != null)
+		{
+			MeshInstance.MaterialOverlay = highlighted ? GetHighlightOverlay() : null;
+		}
 	}
 
 	private void ApplyMineralMaterial()
