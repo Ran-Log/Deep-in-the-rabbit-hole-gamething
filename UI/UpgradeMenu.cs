@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 
 /// <summary>
 /// Menú de la estación de mejora (GDD 2.1.4: "interacción sobre la estación, luego selección
@@ -149,7 +149,7 @@ public partial class UpgradeMenu : CanvasLayer
 		}
 	}
 
-	/// <summary>"Título: actual → siguiente", el costo debajo (en rojo lo que falta) y el botón. Dos líneas, para que entren las 5 filas.</summary>
+	/// <summary>"Título: actual » siguiente", el costo debajo (en rojo lo que falta) y el botón. Dos líneas, para que entren las 5 filas.</summary>
 	private Control BuildRow(UpgradeOption option, int index)
 	{
 		var row = new HBoxContainer();
@@ -160,7 +160,7 @@ public partial class UpgradeMenu : CanvasLayer
 		info.AddThemeConstantOverride("separation", 0);
 		row.AddChild(info);
 
-		string progress = option.IsMax ? $"{option.Current} (máximo)" : $"{option.Current}  →  {option.Next}";
+		string progress = option.IsMax ? $"{option.Current} (máximo)" : $"{option.Current}  »  {option.Next}";
 		var title = new Label { Text = $"{option.Title}:  {progress}" };
 		title.AddThemeFontSizeOverride("font_size", 17);
 		info.AddChild(title);

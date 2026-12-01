@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/StatBar.cs" id="1_bar"]
+
+[node name="StatBar" type="HBoxContainer" node_paths=PackedStringArray("NameLabel", "Bar", "ValueLabel")]
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+script = ExtResource("1_bar")
+NameLabel = NodePath("NameLabel")
+Bar = NodePath("Bar")
+ValueLabel = NodePath("ValueLabel")
+
+[node name="NameLabel" type="Label" parent="."]
+custom_minimum_size = Vector2(108, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Vida"
+horizontal_alignment = 2
+
+[node name="Bar" type="ProgressBar" parent="."]
+custom_minimum_size = Vector2(120, 12)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+value = 100.0
+show_percentage = false
+
+[node name="ValueLabel" type="Label" parent="."]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "100/100"
