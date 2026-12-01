@@ -6,3 +6,6 @@
   Sin "export" solo genera los renders de revisión del golpe.
 - make_tools.py: crea los picos y espadas de la mano (Assets/Models/Tools/*.glb y Source/Tools.blend).
     blender -b --factory-startup -P Assets/Models/_tools/make_tools.py -- <ruta>/Assets/Models/Tools <ruta>/Assets/Models/Tools/Source <carpeta_renders>
+- make_props.py: crea los props (antorcha, llama, cofre y su tapa, nido, fogata, cama, mesa de trabajo, barril) en Assets/Models/Props/*.glb y Source/Props.blend.
+    blender -b --factory-startup -P Assets/Models/_tools/make_props.py -- <ruta>/Assets/Models/Props <ruta>/Assets/Models/Props/Source <carpeta_renders>
+  Cada modelo tiene el origen en el piso y las medidas de la colisión de su escena. La tapa del cofre tiene el origen en la bisagra.
