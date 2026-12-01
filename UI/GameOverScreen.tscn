@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://6xin2jvu77uf" path="res://UI/GameOverScreen.cs" id="1_gameover"]
 
-[node name="GameOverScreen" type="CanvasLayer" node_paths=PackedStringArray("Panel", "TitleLabel", "SubtitleLabel", "RestartButton", "NewGameButton")]
+[node name="GameOverScreen" type="CanvasLayer" node_paths=PackedStringArray("Panel", "TitleLabel", "SubtitleLabel", "RestartButton", "NewGameButton", "MenuButton")]
 layer = 10
 script = ExtResource("1_gameover")
 Panel = NodePath("Panel")
@@ -10,6 +10,7 @@ TitleLabel = NodePath("Panel/Margin/VBoxContainer/Label")
 SubtitleLabel = NodePath("Panel/Margin/VBoxContainer/Subtitle")
 RestartButton = NodePath("Panel/Margin/VBoxContainer/RestartButton")
 NewGameButton = NodePath("Panel/Margin/VBoxContainer/NewGameButton")
+MenuButton = NodePath("Panel/Margin/VBoxContainer/MenuButton")
 
 [node name="Panel" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -53,3 +54,7 @@ text = "Reintentar desde el último guardado"
 [node name="NewGameButton" type="Button" parent="Panel/Margin/VBoxContainer"]
 layout_mode = 2
 text = "Nueva partida"
+
+[node name="MenuButton" type="Button" parent="Panel/Margin/VBoxContainer"]
+layout_mode = 2
+text = "Volver al inicio"

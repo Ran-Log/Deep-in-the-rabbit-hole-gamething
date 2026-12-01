@@ -76,7 +76,7 @@ public partial class JournalScreen : CanvasLayer
 		}
 	}
 
-	// Esc cierra el diario antes que abrir la pausa (este nodo va después de PauseMenu en main.tscn).
+	// Esc cierra el diario antes que cerrar el juego (GameFlow solo recibe el Esc que nadie usó).
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		if (@event.IsActionPressed("toggle_journal"))

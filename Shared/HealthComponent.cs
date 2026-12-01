@@ -32,6 +32,9 @@ public partial class HealthComponent : Node
 
 	public bool IsFull => current >= MaxHealth;
 
+	// Cheat "vida infinita" (F6): ignora todo el daño.
+	public bool Invulnerable { get; set; }
+
 	public override void _Ready()
 	{
 		current = MaxHealth;
@@ -52,7 +55,7 @@ public partial class HealthComponent : Node
 	// Si ya está muerto no hace nada, para no emitir Died dos veces.
 	public void TakeDamage(int amount)
 	{
-		if (dead || amount <= 0)
+		if (dead || amount <= 0 || Invulnerable)
 		{
 			return;
 		}

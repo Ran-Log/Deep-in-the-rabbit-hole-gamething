@@ -28,10 +28,14 @@ public partial class Player : CharacterBody3D
 	[Export] public float SafeFallHeight = 5.0f;
 	[Export] public float FallDamagePerMeter = 10.0f;
 
-	[ExportGroup("Debug")]
+	[ExportGroup("Cheats")]
 	[Export] public float FlySpeed = 14.0f;
+	// Volando no se sale del mapa por arriba ni por abajo. El piso está en y = -1 y el techo
+	// empieza en y = 5; el centro de la cápsula queda ~1,35 m sobre los pies (de pie, y = 0,34).
+	[Export] public float FlyMinY = 0.34f;
+	[Export] public float FlyMaxY = 3.4f;
 
-	// Modo debug (F1): vuela y atraviesa bloques. Solo se activa en builds de debug.
+	// Cheat F1: vuela y atraviesa bloques.
 	public bool NoClip { get; set; }
 
 	// Punto más alto desde que dejó el suelo, para medir la caída al aterrizar.
@@ -141,10 +145,11 @@ public partial class Player : CharacterBody3D
 		return direction * currentSpeed;
 	}
 
-	// Vuelo debug: W/S hacia donde mira la cámara, Espacio sube, Ctrl baja, Shift más rápido.
+	// Vuelo (cheat F1): W/S hacia donde mira la cámara, Espacio sube, Ctrl baja, Shift más rápido.
 	private void Fly(float delta)
 	{
 		Velocity = Vector3.Zero;
+		ClampFlightHeight();
 
 		if (CameraRig == null || !UiState.PlayerHasControl)
 		{
@@ -170,6 +175,15 @@ public partial class Player : CharacterBody3D
 		float speed = Input.IsActionPressed("run") ? FlySpeed * 2.5f : FlySpeed;
 
 		GlobalPosition += direction.LimitLength(1.0f) * speed * delta;
+		ClampFlightHeight();
+	}
+
+	// Público para probarlo sin simular teclas.
+	public void ClampFlightHeight()
+	{
+		Vector3 position = GlobalPosition;
+		position.Y = Mathf.Clamp(position.Y, FlyMinY, FlyMaxY);
+		GlobalPosition = position;
 	}
 
 	private float ReadVerticalVelocity(float delta)

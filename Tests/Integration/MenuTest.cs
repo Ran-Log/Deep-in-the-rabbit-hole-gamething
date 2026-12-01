@@ -24,10 +24,10 @@ public class MenuTest
 		AssertThat(menu.QuitButton.Text).IsEqual("Salir");
 	}
 
-	// Se llama a HandleCancel (lo que hace Esc) directamente: la simulación de teclas
+	// Se llama a TogglePause (lo que hace P) directamente: la simulación de teclas
 	// de GdUnit4 no llega a _UnhandledInput en modo headless.
 	[TestCase]
-	public async Task EscPausaYDespausa()
+	public async Task LaPPausaYDespausa()
 	{
 		ISceneRunner runner = ISceneRunner.Load("res://UI/PauseMenu.tscn", autoFree: true);
 		await runner.AwaitIdleFrame();
@@ -35,12 +35,12 @@ public class MenuTest
 		var pause = (PauseMenu)runner.Scene();
 		SceneTree tree = pause.GetTree();
 
-		pause.HandleCancel();
+		pause.TogglePause();
 
 		AssertThat(pause.IsOpen).IsTrue();
 		AssertThat(tree.Paused).IsTrue();
 
-		pause.HandleCancel();
+		pause.TogglePause();
 
 		AssertThat(pause.IsOpen).IsFalse();
 		AssertThat(tree.Paused).IsFalse();
@@ -58,7 +58,7 @@ public class MenuTest
 		// Simula el game over, que pausa el juego por su cuenta.
 		tree.Paused = true;
 
-		pause.HandleCancel();
+		pause.TogglePause();
 
 		AssertThat(pause.IsOpen).IsFalse();
 

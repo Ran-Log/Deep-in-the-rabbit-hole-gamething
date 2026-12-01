@@ -16,7 +16,11 @@ public class UiThemeTest
 		Theme theme = ThemeDB.GetProjectTheme();
 
 		AssertThat(theme).IsNotNull();
-		AssertThat(theme.DefaultFont.ResourcePath).Contains("PixelifySans");
+		// Una variación de la fuente pixel sin ligaduras: con "liga", "fi" se dibujaba como otra letra.
+		var font = theme.DefaultFont as FontVariation;
+		AssertThat(font).IsNotNull();
+		AssertThat(font.BaseFont.ResourcePath).Contains("PixelifySans");
+		AssertThat(font.OpentypeFeatures[(int)TextServerManager.GetPrimaryInterface().NameToTag("liga")].AsInt32()).IsEqual(0);
 		AssertThat(theme.HasStylebox("normal", "Button")).IsTrue();
 		AssertThat(theme.HasStylebox("panel", "PanelContainer")).IsTrue();
 	}
