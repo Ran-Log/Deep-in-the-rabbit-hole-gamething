@@ -475,6 +475,25 @@ Check("armadura: el golpe se resiste si no la supera", CombatRules.IsResisted(2,
 		HandRules.CombatDamage("Stone", pickaxe, sword, fist) == fist && HandRules.CombatDamage(null, pickaxe, sword, fist) == fist);
 }
 
+// --- Qué se ve en la mano (spec 202e) ---
+
+{
+	Check("en la mano: el pico se ve con el modelo de su nivel",
+		HeldItemRules.ModelFor(ItemCatalog.Pickaxe, ToolTier.Basic, WeaponTier.None) == HeldModel.PickaxeBasic
+		&& HeldItemRules.ModelFor(ItemCatalog.Pickaxe, ToolTier.Reinforced, WeaponTier.None) == HeldModel.PickaxeReinforced
+		&& HeldItemRules.ModelFor(ItemCatalog.Pickaxe, ToolTier.Advanced, WeaponTier.None) == HeldModel.PickaxeAdvanced);
+	Check("en la mano: la espada se ve con el modelo de su nivel",
+		HeldItemRules.ModelFor(ItemCatalog.Sword, ToolTier.Basic, WeaponTier.Iron) == HeldModel.SwordIron
+		&& HeldItemRules.ModelFor(ItemCatalog.Sword, ToolTier.Basic, WeaponTier.Gold) == HeldModel.SwordGold);
+	Check("en la mano: la espada sin forjar no se ve", HeldItemRules.ModelFor(ItemCatalog.Sword, ToolTier.Basic, WeaponTier.None) == HeldModel.None);
+	Check("en la mano: comida, agua y materiales son un cubito",
+		HeldItemRules.ModelFor(ItemCatalog.Food, ToolTier.Basic, WeaponTier.None) == HeldModel.ItemCube
+		&& HeldItemRules.ModelFor("Stone", ToolTier.Basic, WeaponTier.None) == HeldModel.ItemCube);
+	Check("en la mano: la casilla vacía no muestra nada",
+		HeldItemRules.ModelFor(null, ToolTier.Basic, WeaponTier.Gold) == HeldModel.None
+		&& HeldItemRules.ModelFor("", ToolTier.Basic, WeaponTier.Gold) == HeldModel.None);
+}
+
 Console.WriteLine();
 Console.WriteLine($"{total - failures}/{total} tests OK");
 

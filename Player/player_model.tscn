@@ -3,10 +3,100 @@
 [ext_resource type="Script" path="res://Player/PlayerModel.cs" id="1_model"]
 [ext_resource type="Shader" path="res://Assets/PlayerModel/face.gdshader" id="2_face"]
 [ext_resource type="PackedScene" path="res://Assets/PlayerModel/player_model.glb" id="3_glb"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Tools/pickaxe_basic.glb" id="4_mfj6i"]
 
-[node name="PlayerModel" type="Node3D"]
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_b43qf"]
+animation = &"Fall"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_5lox5"]
+animation = &"Idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_kfcni"]
+animation = &"Jump"
+
+[sub_resource type="AnimationNodeTransition" id="AnimationNodeTransition_y4k3s"]
+xfade_time = 0.15
+input_0/name = "Idle"
+input_0/auto_advance = false
+input_0/break_loop_at_end = false
+input_0/reset = true
+input_1/name = "Walk"
+input_1/auto_advance = false
+input_1/break_loop_at_end = false
+input_1/reset = true
+input_2/name = "Run"
+input_2/auto_advance = false
+input_2/break_loop_at_end = false
+input_2/reset = true
+input_3/name = "Jump"
+input_3/auto_advance = false
+input_3/break_loop_at_end = false
+input_3/reset = true
+input_4/name = "Fall"
+input_4/auto_advance = false
+input_4/break_loop_at_end = false
+input_4/reset = true
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_fcfwr"]
+animation = &"Run"
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_0y7oe"]
+filter_enabled = true
+filters = ["PlayerArmature/Skeleton3D:Chest", "PlayerArmature/Skeleton3D:RightHand", "PlayerArmature/Skeleton3D:RightLowerArm", "PlayerArmature/Skeleton3D:RightUpperArm"]
+fadein_time = 0.05
+fadeout_time = 0.1
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ty1us"]
+animation = &"Swing"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_s5w8n"]
+animation = &"Walk"
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_p6nc6"]
+nodes/Locomotion/node = SubResource("AnimationNodeTransition_y4k3s")
+nodes/Locomotion/position = Vector2(300, 100)
+nodes/Idle/node = SubResource("AnimationNodeAnimation_5lox5")
+nodes/Idle/position = Vector2(0, 0)
+nodes/Walk/node = SubResource("AnimationNodeAnimation_s5w8n")
+nodes/Walk/position = Vector2(0, 120)
+nodes/Run/node = SubResource("AnimationNodeAnimation_fcfwr")
+nodes/Run/position = Vector2(0, 240)
+nodes/Jump/node = SubResource("AnimationNodeAnimation_kfcni")
+nodes/Jump/position = Vector2(0, 360)
+nodes/Fall/node = SubResource("AnimationNodeAnimation_b43qf")
+nodes/Fall/position = Vector2(0, 480)
+nodes/SwingAnimation/node = SubResource("AnimationNodeAnimation_ty1us")
+nodes/SwingAnimation/position = Vector2(300, 400)
+nodes/Swing/node = SubResource("AnimationNodeOneShot_0y7oe")
+nodes/Swing/position = Vector2(600, 200)
+node_connections = [&"output", 0, &"Swing", &"Locomotion", 0, &"Idle", &"Locomotion", 1, &"Walk", &"Locomotion", 2, &"Run", &"Locomotion", 3, &"Jump", &"Locomotion", 4, &"Fall", &"Swing", 0, &"Locomotion", &"Swing", 1, &"SwingAnimation"]
+
+[node name="PlayerModel" type="Node3D" unique_id=944447394 node_paths=PackedStringArray("Tree", "HandGrip")]
 script = ExtResource("1_model")
+Tree = NodePath("AnimationTree")
+HandGrip = NodePath("HandSlot/Grip")
 FaceShader = ExtResource("2_face")
 RenderLayer = 2
 
-[node name="Model" parent="." instance=ExtResource("3_glb")]
+[node name="Model" parent="." unique_id=773969279 instance=ExtResource("3_glb")]
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=1450521687]
+root_node = NodePath("../Model")
+tree_root = SubResource("AnimationNodeBlendTree_p6nc6")
+anim_player = NodePath("../Model/AnimationPlayer")
+parameters/Locomotion/current_state = ""
+parameters/Locomotion/transition_request = ""
+parameters/Locomotion/current_index = -1
+parameters/Swing/active = false
+parameters/Swing/internal_active = false
+parameters/Swing/request = 0
+
+[node name="HandSlot" type="BoneAttachment3D" parent="." unique_id=760270285]
+bone_name = "RightHand"
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/PlayerArmature/Skeleton3D")
+
+[node name="Grip" type="Node3D" parent="HandSlot" unique_id=37142999]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="Tool" parent="HandSlot/Grip" unique_id=825434382 instance=ExtResource("4_mfj6i")]

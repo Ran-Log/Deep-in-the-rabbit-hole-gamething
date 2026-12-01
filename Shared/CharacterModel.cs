@@ -25,7 +25,7 @@ public partial class CharacterModel : Node3D
 	[Export(PropertyHint.Range, "1,20,1")] public int RenderLayer = 1;
 
 	// Las demás animaciones se repiten en loop.
-	private static readonly string[] OneShotAnimations = { "Jump", "ZombieAttack" };
+	private static readonly string[] OneShotAnimations = { "Jump", "ZombieAttack", "Swing" };
 
 	private static readonly Color FlashColor = new Color(1.0f, 0.25f, 0.25f);
 
@@ -112,7 +112,8 @@ public partial class CharacterModel : Node3D
 		return speed > 0.1f ? "Walk" : "Idle";
 	}
 
-	protected void PlayAnimation(string name)
+	// Virtual: el jugador la cambia por su AnimationTree (para golpear sin frenar las piernas).
+	protected virtual void PlayAnimation(string name)
 	{
 		if (Animations == null || Animations.CurrentAnimation == name || !Animations.HasAnimation(name))
 		{
