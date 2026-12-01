@@ -455,6 +455,26 @@ Check("armadura: el golpe se resiste si no la supera", CombatRules.IsResisted(2,
 	Check("hotbar: bajar de nivel conserva la hotbar", restored.Hotbar.Get(2) == ItemCatalog.Water);
 }
 
+// --- Lo que hace el clic según lo que hay en la mano (spec 202c) ---
+
+{
+	Check("mano: solo se mina con el pico", HandRules.CanMine(ItemCatalog.Pickaxe));
+	Check("mano: con la espada, piedra o la mano vacía no se mina",
+		!HandRules.CanMine(ItemCatalog.Sword) && !HandRules.CanMine("Stone") && !HandRules.CanMine(null));
+
+	Check("mano: la comida y el agua no se blanden (se consumen)",
+		!HandRules.IsSwung(ItemCatalog.Food) && !HandRules.IsSwung(ItemCatalog.Water));
+	Check("mano: el pico, la espada, un material y la mano vacía sí golpean",
+		HandRules.IsSwung(ItemCatalog.Pickaxe) && HandRules.IsSwung(ItemCatalog.Sword) && HandRules.IsSwung("Stone") && HandRules.IsSwung(null));
+
+	const int pickaxe = 3, sword = 6, fist = 1;
+	Check("mano: con el pico pega lo del pico", HandRules.CombatDamage(ItemCatalog.Pickaxe, pickaxe, sword, fist) == pickaxe);
+	Check("mano: con la espada pega lo de la espada", HandRules.CombatDamage(ItemCatalog.Sword, pickaxe, sword, fist) == sword);
+	Check("mano: la espada sin forjar pega como puño", HandRules.CombatDamage(ItemCatalog.Sword, pickaxe, 0, fist) == fist);
+	Check("mano: con un material o la mano vacía pega como puño",
+		HandRules.CombatDamage("Stone", pickaxe, sword, fist) == fist && HandRules.CombatDamage(null, pickaxe, sword, fist) == fist);
+}
+
 Console.WriteLine();
 Console.WriteLine($"{total - failures}/{total} tests OK");
 

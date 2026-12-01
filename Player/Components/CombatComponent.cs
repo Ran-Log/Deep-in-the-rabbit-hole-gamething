@@ -2,8 +2,8 @@ using Godot;
 
 /// <summary>
 /// Ataque (GDD 2.1.7). Usa el mismo botón que minar: si la mira apunta a algo que se puede
-/// golpear (IDamageable: enemigos, nidos) le pega con el arma o el pico (lo que pegue más fuerte);
-/// si es un bloque, mina MiningComponent.
+/// golpear (IDamageable: enemigos, nidos) le pega con lo que hay en la mano (espada, pico o
+/// puño; ver HandRules); si es un bloque, mina MiningComponent. Con comida o agua no ataca.
 /// </summary>
 public partial class CombatComponent : Node3D
 {
@@ -38,7 +38,8 @@ public partial class CombatComponent : Node3D
 
 		if (cooldownLeft > 0.0f
 			|| !UiState.PlayerHasControl
-			|| !Input.IsActionPressed("mine"))
+			|| !Input.IsActionPressed("mine")
+			|| !HandRules.IsSwung(Equipment?.ItemInHand))
 		{
 			return;
 		}

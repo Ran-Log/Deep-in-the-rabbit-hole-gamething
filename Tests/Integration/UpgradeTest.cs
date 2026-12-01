@@ -55,7 +55,7 @@ public class UpgradeTest
 			AssertThat(menu.Buy(1)).IsTrue();
 			AssertThat(equipment.Weapon).IsEqual(WeaponTier.Iron);
 			AssertThat(world.GetItemCount(IronId)).IsEqual(ironBefore - 5);
-			AssertThat(equipment.CombatDamage).IsEqual(GameData.Weapon(WeaponTier.Iron).Damage);
+			AssertThat(equipment.CombatDamageWith(ItemCatalog.Sword)).IsEqual(GameData.Weapon(WeaponTier.Iron).Damage);
 		}
 		finally
 		{

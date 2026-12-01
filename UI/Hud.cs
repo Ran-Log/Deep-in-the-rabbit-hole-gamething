@@ -242,8 +242,8 @@ public partial class Hud : CanvasLayer
 
 		StatusLabel.Text =
 			$"Mochila {world.TotalItems}/{world.Capacity}   " +
-			$"Comida {world.GetItemCount(ItemCatalog.Food)} [Q]   " +
-			$"Agua {world.GetItemCount(ItemCatalog.Water)} [F]   " +
+			$"Comida {world.GetItemCount(ItemCatalog.Food)}   " +
+			$"Agua {world.GetItemCount(ItemCatalog.Water)}   " +
 			$"{tool}";
 	}
 

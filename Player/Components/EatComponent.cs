@@ -1,8 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Comer y beber (GDD 2.1.11). Q come una ración, F bebe una cantimplora; también
-/// con el botón "Usar" de la mochila.
+/// Comer y beber (GDD 2.1.11): con la comida o el agua en la mano (hotbar), un clic usa una
+/// (spec 202c). También con el botón "Usar" de la mochila.
 /// </summary>
 public partial class EatComponent : Node
 {
@@ -17,22 +17,23 @@ public partial class EatComponent : Node
 	[Export] public HealthComponent Health;
 	[Export] public NeedComponent Hunger;
 	[Export] public NeedComponent Thirst;
+	// Para saber qué hay en la mano.
+	[Export] public PlayerEquipment Equipment;
 
+	// Un clic, una ración: se lee el evento (no si está mantenido), así no se gasta todo de golpe.
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (!UiState.PlayerHasControl)
+		if (UiState.PlayerHasControl && @event.IsActionPressed("mine"))
 		{
-			return;
+			UseItemInHand();
 		}
+	}
 
-		if (@event.IsActionPressed("eat"))
-		{
-			TryEat();
-		}
-		else if (@event.IsActionPressed("drink"))
-		{
-			TryDrink();
-		}
+	/// <summary>Come o bebe si lo de la mano es comida o agua. Público para los tests.</summary>
+	public bool UseItemInHand()
+	{
+		string itemInHand = Equipment?.ItemInHand;
+		return ItemCatalog.IsConsumable(itemInHand) && Use(itemInHand);
 	}
 
 	// Para el botón "Usar" de la mochila.

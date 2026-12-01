@@ -2,7 +2,8 @@ using Godot;
 
 /// <summary>
 /// Minar: golpea el bloque apuntado mientras se mantiene "mine", y al romperlo
-/// suma el mineral a la mochila (GDD 2.1.2). Avisa al HUD con señales.
+/// suma el mineral a la mochila (GDD 2.1.2). Solo se mina con el pico en la mano
+/// (spec 202c); con otra cosa el bloque destella y se avisa. Avisa al HUD con señales.
 /// </summary>
 public partial class MiningComponent : Node3D
 {
@@ -12,7 +13,7 @@ public partial class MiningComponent : Node3D
 	[Signal]
 	public delegate void TargetLostEventHandler();
 
-	/// <summary>El golpe no entró porque la herramienta no alcanza.</summary>
+	/// <summary>El golpe no entró: no hay pico en la mano, o el pico no alcanza.</summary>
 	[Signal]
 	public delegate void HitRejectedEventHandler(DestructibleBlock block);
 
@@ -40,15 +41,21 @@ public partial class MiningComponent : Node3D
 	// Segundos entre golpe y golpe mientras se mantiene presionado.
 	[Export] public float HitCooldown = 0.3f;
 	[Export(PropertyHint.Layers3DPhysics)] public uint TargetLayers = 1;
+	// Cada cuánto se puede repetir el aviso de "solo con el pico".
+	[Export] public float WrongToolMessageSeconds = 4.0f;
 
 	private DestructibleBlock target;
 	private float cooldownLeft;
+	private float wrongToolMessageLeft;
 	private bool enabled = true;
 
 	/// <summary>Bloque apuntado ahora mismo, o null.</summary>
 	public DestructibleBlock Target => GodotObject.IsInstanceValid(target) ? target : null;
 
 	public ToolTier Tool => Equipment?.Tool ?? ToolTier.Basic;
+
+	// Sin equipo (escenas sueltas, tests viejos) se comporta como con el pico.
+	private string ItemInHand => Equipment != null ? Equipment.ItemInHand : ItemCatalog.Pickaxe;
 
 	// BuildComponent lo apaga mientras se construye, para que el clic no haga las dos cosas.
 	public bool Enabled
@@ -73,12 +80,47 @@ public partial class MiningComponent : Node3D
 		}
 
 		cooldownLeft = Mathf.Max(0.0f, cooldownLeft - (float)delta);
+		wrongToolMessageLeft = Mathf.Max(0.0f, wrongToolMessageLeft - (float)delta);
 
 		UpdateTarget(RaycastFromCrosshair());
 
 		if (ShouldStrike())
 		{
-			Strike();
+			StrikeBlock(target);
+		}
+	}
+
+	/// <summary>Un golpe al bloque con lo que hay en la mano. Público para probarlo sin apuntar con el mouse.</summary>
+	public void StrikeBlock(DestructibleBlock block)
+	{
+		cooldownLeft = HitCooldown;
+
+		if (!HandRules.CanMine(ItemInHand))
+		{
+			Reject(block);
+			WarnWrongTool();
+			return;
+		}
+
+		if (!block.TakeDamage(Equipment?.MiningDamage ?? 1, Tool))
+		{
+			Reject(block);
+			return;
+		}
+
+		EmitSignal(SignalName.BlockHit, (int)block.Mineral);
+
+		if (block.Health <= 0)
+		{
+			CollectMineral(block.Mineral);
+			EmitSignal(SignalName.BlockDestroyed, (int)block.Mineral);
+
+			// El bloque ya se liberó: se suelta ya para que el HUD no muestre un nodo muerto.
+			if (block == target)
+			{
+				target = null;
+				EmitSignal(SignalName.TargetLost);
+			}
 		}
 	}
 
@@ -114,38 +156,36 @@ public partial class MiningComponent : Node3D
 		}
 	}
 
+	// Con comida o agua en la mano el clic es de EatComponent: acá no se golpea.
 	private bool ShouldStrike()
 	{
 		return Target != null
 			&& cooldownLeft <= 0.0f
 			&& UiState.PlayerHasControl
-			&& Input.IsActionPressed("mine");
+			&& Input.IsActionPressed("mine")
+			&& HandRules.IsSwung(ItemInHand);
 	}
 
-	private void Strike()
+	private void Reject(DestructibleBlock block)
 	{
-		cooldownLeft = HitCooldown;
+		block.FlashRejected();
+		EmitSignal(SignalName.HitRejected, block);
+	}
 
-		DestructibleBlock block = target;
-		int damage = Equipment?.MiningDamage ?? 1;
-
-		if (!block.TakeDamage(damage, Tool))
+	// Dice dónde está el pico, para que el jugador sepa qué número apretar.
+	private void WarnWrongTool()
+	{
+		if (wrongToolMessageLeft > 0.0f)
 		{
-			EmitSignal(SignalName.HitRejected, block);
 			return;
 		}
 
-		EmitSignal(SignalName.BlockHit, (int)block.Mineral);
+		wrongToolMessageLeft = WrongToolMessageSeconds;
+		int slot = WorldState.Instance?.HotbarSlotOf(ItemCatalog.Pickaxe) ?? -1;
 
-		if (block.Health <= 0)
-		{
-			CollectMineral(block.Mineral);
-			EmitSignal(SignalName.BlockDestroyed, (int)block.Mineral);
-
-			// El bloque ya se liberó: se suelta ya para que el HUD no muestre un nodo muerto.
-			target = null;
-			EmitSignal(SignalName.TargetLost);
-		}
+		GameEvents.PostMessage(slot >= 0
+			? $"Solo puedes minar con el pico: está en la casilla {slot + 1}"
+			: "Solo puedes minar con el pico: ponlo en la hotbar desde la mochila (Tab)");
 	}
 
 	private void CollectMineral(MineralType mineral)

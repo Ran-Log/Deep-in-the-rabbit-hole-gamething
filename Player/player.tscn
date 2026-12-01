@@ -107,11 +107,12 @@ Mining = NodePath("../MiningComponent")
 script = ExtResource("17_hotbar")
 Build = NodePath("../BuildComponent")
 
-[node name="EatComponent" type="Node" parent="." node_paths=PackedStringArray("Health", "Hunger", "Thirst")]
+[node name="EatComponent" type="Node" parent="." node_paths=PackedStringArray("Health", "Hunger", "Thirst", "Equipment")]
 script = ExtResource("10_eat")
 Health = NodePath("../Health")
 Hunger = NodePath("../Hunger")
 Thirst = NodePath("../Thirst")
+Equipment = NodePath("../Equipment")
 
 [node name="Hud" parent="." node_paths=PackedStringArray("Mining", "Health", "Interaction", "Build", "Equipment", "Hunger", "Thirst") instance=ExtResource("4_hud")]
 Mining = NodePath("../MiningComponent")
