@@ -8,6 +8,9 @@ using System.Collections.Generic;
 /// </summary>
 public partial class WorldStreamer : Node3D
 {
+	// Los enemigos lo buscan por grupo para saber dónde hay piso (A*, spec 207).
+	public const string Group = "world_streamer";
+
 	[ExportCategory("WorldStreamer")]
 	[ExportGroup("Referencias")]
 	[Export] public PackedScene RoomScene;
@@ -23,6 +26,11 @@ public partial class WorldStreamer : Node3D
 
 	private readonly Dictionary<Vector2I, Room> loadedRooms = new();
 	private float timeSinceUpdate;
+
+	public override void _EnterTree()
+	{
+		AddToGroup(Group);
+	}
 
 	public override void _Ready()
 	{
@@ -69,6 +77,16 @@ public partial class WorldStreamer : Node3D
 
 	// EnemySpawner elige entre estas dónde hacer aparecer zombies.
 	public IEnumerable<Room> LoadedRooms => loadedRooms.Values;
+
+	// Si la celda de bloques (x, z) cae en una sala cargada: solo ahí hay piso.
+	public bool HasFloorAt(int cellX, int cellZ)
+	{
+		var room = new Vector2I(
+			RoomMath.RoomOfCell(cellX, RoomGenerator.RoomWidth),
+			RoomMath.RoomOfCell(cellZ, RoomGenerator.RoomDepth));
+
+		return loadedRooms.ContainsKey(room);
+	}
 
 	private float CellSize => BlockGrid.Instance?.CellSize ?? 2.0f;
 

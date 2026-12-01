@@ -1,7 +1,8 @@
 using Godot;
 
 /// <summary>
-/// Araña (GDD): deambula (Wander) hasta ver al jugador cerca, y entonces lo persigue (Seek).
+/// Araña (GDD): deambula hasta ver al jugador cerca, y entonces lo persigue.
+/// Árbol:  ¿jugador cerca? → sí: Chase (A*) / no: Wander
 /// </summary>
 public partial class SpiderBehavior : EnemyBehavior
 {
@@ -23,19 +24,22 @@ public partial class SpiderBehavior : EnemyBehavior
 		rng.Randomize();
 	}
 
-	public override Node3D ChooseTarget(Enemy enemy)
+	protected override DecisionTreeNode<Enemy> BuildTree()
 	{
-		return IsWithin(enemy, enemy.Player, AggroRange) ? enemy.Player : null;
+		var chase = new ActionNode<Enemy>(Chase);
+		var wander = new ActionNode<Enemy>(Wander);
+
+		return new ObjectDecision<Enemy>(enemy => IsWithin(enemy, enemy.Player, AggroRange)) { YesNode = chase, NoNode = wander };
 	}
 
-	public override Vector3 ChooseDirection(Enemy enemy, Node3D target, float delta)
+	protected override EnemyIntent Act(string action, Enemy enemy, float delta)
 	{
-		if (target != null)
+		if (action == Chase)
 		{
-			return Steering.Seek(enemy.GlobalPosition, target.GlobalPosition, enemy.AttackRange * 0.8f);
+			return new EnemyIntent(enemy.Player, Navigate(enemy, enemy.Player.GlobalPosition, enemy.AttackRange * 0.8f, delta));
 		}
 
 		wanderDirection = Steering.Wander(wanderDirection, WanderTurnSpeed * delta, rng);
-		return wanderDirection * WanderSpeedFactor;
+		return new EnemyIntent(null, wanderDirection * WanderSpeedFactor);
 	}
 }

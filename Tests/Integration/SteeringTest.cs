@@ -32,6 +32,14 @@ public class SteeringTest
 	}
 
 	[TestCase]
+	public void ArrivalVaCompletoLejosYFrenaAlLlegar()
+	{
+		AssertThat(Steering.Arrival(Vector3.Zero, new Vector3(10, 0, 0), slowRadius: 2.0f).Length()).IsBetween(0.99f, 1.01f);
+		AssertThat(Steering.Arrival(Vector3.Zero, new Vector3(1, 0, 0), slowRadius: 2.0f).Length()).IsBetween(0.49f, 0.51f);
+		AssertThat(Steering.Arrival(Vector3.Zero, new Vector3(1, 0, 0), slowRadius: 2.0f, stopDistance: 1.5f)).IsEqual(Vector3.Zero);
+	}
+
+	[TestCase]
 	public void WanderGiraPocoYMantieneElLargo()
 	{
 		var rng = new RandomNumberGenerator { Seed = 7 };

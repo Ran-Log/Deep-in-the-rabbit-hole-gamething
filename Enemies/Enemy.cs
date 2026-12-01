@@ -3,7 +3,7 @@ using Godot;
 /// <summary>
 /// Un enemigo, como contenedor de componentes (clase 10): vida (HealthComponent) e IA
 /// (un EnemyBehavior que decide a quién atacar y hacia dónde ir). Esta clase hace lo común
-/// a todos: moverse con la física, atacar, romper bloques y destellar al recibir daño.
+/// a todos: moverse con la física (Vf = v · Df), atacar, romper bloques y destellar al recibir daño.
 /// </summary>
 public partial class Enemy : CharacterBody3D, IDamageable
 {
@@ -55,11 +55,18 @@ public partial class Enemy : CharacterBody3D, IDamageable
 	private Color baseColor;
 	private Node3D player;
 	private Node3D campCore;
+	private WorldStreamer streamer;
 
 	// Se buscan una vez en _Ready (antes se buscaban en cada frame).
 	public Node3D Player => IsInstanceValid(player) ? player : null;
 
 	public Node3D CampCore => IsInstanceValid(campCore) ? campCore : null;
+
+	// Para A*: sabe qué salas están cargadas (dónde hay piso). Null en los tests sin mundo.
+	public WorldStreamer Streamer => IsInstanceValid(streamer) ? streamer : null;
+
+	// Para A*: si rompe bloques, una pared es un camino caro y no un muro.
+	public bool CanBreakBlocks => BlockDamage > 0;
 
 	public override void _EnterTree()
 	{
@@ -80,6 +87,7 @@ public partial class Enemy : CharacterBody3D, IDamageable
 
 		player = GetTree().GetFirstNodeInGroup(PlayerGroup) as Node3D;
 		campCore = GetTree().GetFirstNodeInGroup(CampCoreGroup) as Node3D;
+		streamer = GetTree().GetFirstNodeInGroup(WorldStreamer.Group) as WorldStreamer;
 
 		bodyMaterial = Body?.MaterialOverride as StandardMaterial3D;
 
@@ -113,15 +121,14 @@ public partial class Enemy : CharacterBody3D, IDamageable
 
 		cooldownLeft = Mathf.Max(0.0f, cooldownLeft - dt);
 
-		// La IA decide (Behavior); la física mueve (acá).
-		Node3D target = Behavior?.ChooseTarget(this);
-		Vector3 direction = Behavior?.ChooseDirection(this, target, dt) ?? Vector3.Zero;
+		// La IA decide (Behavior: árbol de decisión + A* + steering); la física mueve (acá).
+		EnemyIntent intent = Behavior?.Think(this, dt) ?? EnemyIntent.None;
 
-		Move(direction, dt);
+		Move(intent.Direction, dt);
 
-		if (target != null)
+		if (intent.AttackTarget != null)
 		{
-			TryAttack(target);
+			TryAttack(intent.AttackTarget);
 		}
 
 		if (BlockDamage > 0)

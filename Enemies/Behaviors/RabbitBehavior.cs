@@ -2,9 +2,10 @@ using System.Collections.Generic;
 using Godot;
 
 /// <summary>
-/// Conejo rabioso (GDD): van en grupo, persiguen al jugador (Seek + Separation para no
-/// amontonarse) y huyen unos segundos al recibir daño (Flee). Si golpean a uno, los cercanos
-/// también huyen (pánico de grupo). Como la "Coward Rat" de Axy 10.
+/// Conejo rabioso (GDD): van en grupo, persiguen al jugador y huyen unos segundos al recibir daño.
+/// Si golpean a uno, los cercanos también huyen (pánico de grupo). Como la "Coward Rat" de Axy.
+/// Árbol:  ¿asustado? → sí: Flee
+///                    → no: ¿jugador cerca? → sí: Chase (A* + Separation) / no: Idle (+ Separation)
 /// </summary>
 public partial class RabbitBehavior : EnemyBehavior
 {
@@ -33,29 +34,41 @@ public partial class RabbitBehavior : EnemyBehavior
 		GetParent().AddToGroup(Group);
 	}
 
-	public override Node3D ChooseTarget(Enemy enemy)
-	{
-		// Huyendo no ataca.
-		return !IsFleeing && IsWithin(enemy, enemy.Player, AggroRange) ? enemy.Player : null;
-	}
-
-	public override Vector3 ChooseDirection(Enemy enemy, Node3D target, float delta)
+	protected override void UpdateKnowledge(Enemy enemy, float delta)
 	{
 		fleeLeft = Mathf.Max(0.0f, fleeLeft - delta);
+	}
 
-		if (IsFleeing && enemy.Player != null)
+	protected override DecisionTreeNode<Enemy> BuildTree()
+	{
+		var flee = new ActionNode<Enemy>(Flee);
+		var chase = new ActionNode<Enemy>(Chase);
+		var idle = new ActionNode<Enemy>(Idle);
+
+		var playerNear = new ObjectDecision<Enemy>(enemy => IsWithin(enemy, enemy.Player, AggroRange)) { YesNode = chase, NoNode = idle };
+
+		return new ObjectDecision<Enemy>(_ => IsFleeing) { YesNode = flee, NoNode = playerNear };
+	}
+
+	protected override EnemyIntent Act(string action, Enemy enemy, float delta)
+	{
+		if (action == Flee)
 		{
-			return Steering.Flee(enemy.GlobalPosition, enemy.Player.GlobalPosition);
+			// Huyendo no ataca.
+			Vector3 away = enemy.Player != null ? Steering.Flee(enemy.GlobalPosition, enemy.Player.GlobalPosition) : Vector3.Zero;
+			return new EnemyIntent(null, away);
 		}
 
-		Vector3 seek = target != null
-			? Steering.Seek(enemy.GlobalPosition, target.GlobalPosition, enemy.AttackRange * 0.8f)
+		Vector3 seek = action == Chase
+			? Navigate(enemy, enemy.Player.GlobalPosition, enemy.AttackRange * 0.8f, delta)
 			: Vector3.Zero;
 
 		Vector3 separation = Steering.Separation(enemy.GlobalPosition, OtherRabbits(enemy), SeparationRadius);
 
 		// Combinar comportamientos con pesos (clase 12).
-		return (seek + separation * SeparationWeight).LimitLength(1.0f);
+		Vector3 direction = (seek + separation * SeparationWeight).LimitLength(1.0f);
+
+		return new EnemyIntent(action == Chase ? enemy.Player : null, direction);
 	}
 
 	public override void OnHit(Enemy enemy, Vector3 fromPosition)

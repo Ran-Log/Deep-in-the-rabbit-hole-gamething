@@ -1,26 +1,42 @@
 using Godot;
 
 /// <summary>
-/// Zombie (GDD): Seek al jugador si está cerca; si no, Seek al campamento "aunque él no esté ahí".
+/// Zombie (GDD): persigue al jugador si está cerca; si no, va al campamento "aunque él no esté ahí".
+/// Árbol:  ¿jugador cerca? → sí: Chase
+///                         → no: ¿hay campamento? → sí: AttackCamp / no: Idle
+/// Navega con A*: como rompe bloques, rodea las paredes si es corto y las rompe si no.
 /// </summary>
 public partial class ZombieBehavior : EnemyBehavior
 {
+	public const string AttackCamp = "AttackCamp";
+
 	[ExportCategory("ZombieBehavior")]
 	[ExportGroup("Detección")]
 	[Export] public float AggroRange = 9.0f;
 
-	public override Node3D ChooseTarget(Enemy enemy)
+	protected override DecisionTreeNode<Enemy> BuildTree()
 	{
-		return IsWithin(enemy, enemy.Player, AggroRange) ? enemy.Player : enemy.CampCore;
+		var chase = new ActionNode<Enemy>(Chase);
+		var attackCamp = new ActionNode<Enemy>(AttackCamp);
+		var idle = new ActionNode<Enemy>(Idle);
+
+		var campExists = new ObjectDecision<Enemy>(enemy => enemy.CampCore != null) { YesNode = attackCamp, NoNode = idle };
+
+		return new ObjectDecision<Enemy>(enemy => IsWithin(enemy, enemy.Player, AggroRange)) { YesNode = chase, NoNode = campExists };
 	}
 
-	public override Vector3 ChooseDirection(Enemy enemy, Node3D target, float delta)
+	protected override EnemyIntent Act(string action, Enemy enemy, float delta)
 	{
-		if (target == null)
+		switch (action)
 		{
-			return Vector3.Zero;
-		}
+			case Chase:
+				return new EnemyIntent(enemy.Player, Navigate(enemy, enemy.Player.GlobalPosition, enemy.AttackRange * 0.8f, delta));
 
-		return Steering.Seek(enemy.GlobalPosition, target.GlobalPosition, enemy.AttackRange * 0.8f);
+			case AttackCamp:
+				return new EnemyIntent(enemy.CampCore, Navigate(enemy, enemy.CampCore.GlobalPosition, enemy.CampAttackRange * 0.8f, delta));
+
+			default:
+				return EnemyIntent.None;
+		}
 	}
 }

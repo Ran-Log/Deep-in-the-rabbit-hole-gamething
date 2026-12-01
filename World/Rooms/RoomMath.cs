@@ -34,4 +34,13 @@ public static class RoomMath
 	{
 		return index - size / 2;
 	}
+
+	// En qué sala cae una celda (en un eje). La sala n ocupa las celdas n*size + CenterOffset(0..size-1).
+	public static int RoomOfCell(int cell, int size)
+	{
+		int shifted = cell + size / 2;
+
+		// División hacia abajo (la de C# redondea hacia cero y fallaría con negativos).
+		return shifted >= 0 ? shifted / size : (shifted - size + 1) / size;
+	}
 }

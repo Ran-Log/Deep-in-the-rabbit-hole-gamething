@@ -1,11 +1,14 @@
 using Godot;
 
 /// <summary>
-/// Hormiga gigante (GDD): sale de un nido. Deambula cerca de él (Wander), vuelve si se aleja
-/// mucho (Seek al nido) y persigue al jugador si se acerca.
+/// Hormiga gigante (GDD): sale de un nido, deambula cerca de él y persigue al jugador si se acerca.
+/// Árbol:  ¿jugador cerca? → sí: Chase (A*)
+///                         → no: ¿distancia al nido entre 0 y LeashRadius? → sí: Wander / no: ReturnHome (A*)
 /// </summary>
 public partial class AntBehavior : EnemyBehavior
 {
+	public const string ReturnHome = "ReturnHome";
+
 	[ExportCategory("AntBehavior")]
 	[ExportGroup("Detección")]
 	[Export] public float AggroRange = 8.0f;
@@ -37,29 +40,44 @@ public partial class AntBehavior : EnemyBehavior
 		rng.Randomize();
 	}
 
-	public override Node3D ChooseTarget(Enemy enemy)
+	protected override void UpdateKnowledge(Enemy enemy, float delta)
 	{
-		return IsWithin(enemy, enemy.Player, AggroRange) ? enemy.Player : null;
-	}
-
-	public override Vector3 ChooseDirection(Enemy enemy, Node3D target, float delta)
-	{
+		// Sin nido (ej. apareció suelta): su casa es donde nació.
 		if (!hasHome)
 		{
 			Home = enemy.GlobalPosition;
 		}
+	}
 
-		if (target != null)
+	protected override DecisionTreeNode<Enemy> BuildTree()
+	{
+		var chase = new ActionNode<Enemy>(Chase);
+		var wander = new ActionNode<Enemy>(Wander);
+		var returnHome = new ActionNode<Enemy>(ReturnHome);
+
+		// DoubleDecision de la clase: ¿el valor está dentro del rango?
+		var nearHome = new DoubleDecision<Enemy>(enemy => enemy.GlobalPosition.DistanceTo(home), 0.0, LeashRadius)
 		{
-			return Steering.Seek(enemy.GlobalPosition, target.GlobalPosition, enemy.AttackRange * 0.8f);
-		}
+			YesNode = wander,
+			NoNode = returnHome,
+		};
 
-		if (enemy.GlobalPosition.DistanceTo(home) > LeashRadius)
+		return new ObjectDecision<Enemy>(enemy => IsWithin(enemy, enemy.Player, AggroRange)) { YesNode = chase, NoNode = nearHome };
+	}
+
+	protected override EnemyIntent Act(string action, Enemy enemy, float delta)
+	{
+		switch (action)
 		{
-			return Steering.Seek(enemy.GlobalPosition, home);
-		}
+			case Chase:
+				return new EnemyIntent(enemy.Player, Navigate(enemy, enemy.Player.GlobalPosition, enemy.AttackRange * 0.8f, delta));
 
-		wanderDirection = Steering.Wander(wanderDirection, WanderTurnSpeed * delta, rng);
-		return wanderDirection * WanderSpeedFactor;
+			case ReturnHome:
+				return new EnemyIntent(null, Navigate(enemy, home, 0.0f, delta));
+
+			default:
+				wanderDirection = Steering.Wander(wanderDirection, WanderTurnSpeed * delta, rng);
+				return new EnemyIntent(null, wanderDirection * WanderSpeedFactor);
+		}
 	}
 }

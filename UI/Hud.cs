@@ -199,8 +199,42 @@ public partial class Hud : CanvasLayer
 		{
 			int blockCount = BlockGrid.Instance?.BlockCount ?? 0;
 			// Los atajos de debug van acá y no en la ayuda (P): el jugador del ejecutable no los tiene.
-			DebugLabel.Text = $"FPS {Engine.GetFramesPerSecond():0}   Bloques {blockCount}\nF1 volar · F2 día/noche · F3 materiales";
+			DebugLabel.Text = $"FPS {Engine.GetFramesPerSecond():0}   Bloques {blockCount}\nF1 volar · F2 día/noche · F3 materiales{NearestEnemyLine()}";
 		}
+	}
+
+	// Para mostrar la IA en la demo: qué decidió el enemigo más cercano y cuántos pasos de A* le quedan.
+	private string NearestEnemyLine()
+	{
+		if (GetTree().GetFirstNodeInGroup(Enemy.PlayerGroup) is not Node3D player)
+		{
+			return "";
+		}
+
+		Enemy nearest = null;
+		float nearestDistance = float.MaxValue;
+
+		foreach (Node node in GetTree().GetNodesInGroup(Enemy.Group))
+		{
+			if (node is Enemy enemy && enemy.Behavior != null)
+			{
+				float distance = enemy.GlobalPosition.DistanceTo(player.GlobalPosition);
+
+				if (distance < nearestDistance)
+				{
+					nearest = enemy;
+					nearestDistance = distance;
+				}
+			}
+		}
+
+		if (nearest == null)
+		{
+			return "\nIA: no hay enemigos";
+		}
+
+		EnemyBehavior ai = nearest.Behavior;
+		return $"\nIA: {nearest.DisplayName} a {nearestDistance:0} m → {ai.CurrentAction} (A*: {ai.PathStepsLeft} pasos)";
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
