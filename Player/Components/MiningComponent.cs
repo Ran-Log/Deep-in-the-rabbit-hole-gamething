@@ -118,7 +118,7 @@ public partial class MiningComponent : Node3D
 	{
 		return Target != null
 			&& cooldownLeft <= 0.0f
-			&& CrosshairRay.PlayerHasControl()
+			&& UiState.PlayerHasControl
 			&& Input.IsActionPressed("mine");
 	}
 

@@ -73,11 +73,15 @@ public partial class PauseMenu : CanvasLayer
 	{
 		Panel.Visible = open;
 		GetTree().Paused = open;
-		Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
 
 		if (open)
 		{
+			UiState.Open(this);
 			ResumeButton.GrabFocus();
+		}
+		else
+		{
+			UiState.Close(this);
 		}
 	}
 

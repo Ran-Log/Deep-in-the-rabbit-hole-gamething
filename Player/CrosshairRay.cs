@@ -65,10 +65,4 @@ public static class CrosshairRay
 
 		return true;
 	}
-
-	/// <summary>True si el jugador está "en el juego" (mouse capturado), no en un menú.</summary>
-	public static bool PlayerHasControl()
-	{
-		return Input.MouseMode == Input.MouseModeEnum.Captured;
-	}
 }

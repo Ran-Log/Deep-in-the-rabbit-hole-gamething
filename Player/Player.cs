@@ -117,7 +117,7 @@ public partial class Player : CharacterBody3D
 	private Vector3 ReadHorizontalVelocity()
 	{
 		// Con un menú abierto no se camina: el GDD pide que revisar la mochila deje al jugador vulnerable.
-		if (CameraRig == null || !CrosshairRay.PlayerHasControl())
+		if (CameraRig == null || !UiState.PlayerHasControl)
 		{
 			return Vector3.Zero;
 		}
@@ -146,7 +146,7 @@ public partial class Player : CharacterBody3D
 	{
 		Velocity = Vector3.Zero;
 
-		if (CameraRig == null || !CrosshairRay.PlayerHasControl())
+		if (CameraRig == null || !UiState.PlayerHasControl)
 		{
 			return;
 		}
@@ -176,7 +176,7 @@ public partial class Player : CharacterBody3D
 	{
 		if (IsOnFloor())
 		{
-			if (Input.IsActionJustPressed("jump") && CrosshairRay.PlayerHasControl())
+			if (Input.IsActionJustPressed("jump") && UiState.PlayerHasControl)
 			{
 				return JumpVelocity;
 			}

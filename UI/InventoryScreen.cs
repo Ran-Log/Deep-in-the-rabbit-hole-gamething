@@ -56,11 +56,14 @@ public partial class InventoryScreen : CanvasLayer
 			Panel.Visible = open;
 		}
 
-		Input.MouseMode = open ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Captured;
-
 		if (open)
 		{
+			UiState.Open(this);
 			RefreshEntries();
+		}
+		else
+		{
+			UiState.Close(this);
 		}
 	}
 

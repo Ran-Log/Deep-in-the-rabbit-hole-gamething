@@ -72,7 +72,7 @@ public partial class BuildComponent : Node3D
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (!CrosshairRay.PlayerHasControl())
+		if (!UiState.PlayerHasControl)
 		{
 			return;
 		}
@@ -122,7 +122,7 @@ public partial class BuildComponent : Node3D
 		ghost.Visible = true;
 		ghostMaterial.AlbedoColor = valid ? ValidColor : InvalidColor;
 
-		if (CrosshairRay.PlayerHasControl() && Input.IsActionJustPressed("mine") && placer.TryPlace(cell, onTop))
+		if (UiState.PlayerHasControl && Input.IsActionJustPressed("mine") && placer.TryPlace(cell, onTop))
 		{
 			EmitSignal(SignalName.StructureBuilt, Options[selected].Name);
 		}
