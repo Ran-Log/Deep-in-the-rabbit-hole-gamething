@@ -1,12 +1,16 @@
 using Godot;
 
 /// <summary>
-/// Mochila (GDD 2.1.3), con Tab: muestra el espacio libre y permite usar la comida
-/// o soltar ítems. Mientras está abierta el jugador no se mueve (el GDD quiere ese riesgo).
+/// Mochila (GDD 2.1.3), con Tab: muestra el equipo y los ítems, permite usar la comida o soltar
+/// ítems, y arma la hotbar: con el mouse sobre una fila, un número del 1 al 6 la pone en esa
+/// casilla (spec 202b). Mientras está abierta el jugador no se mueve (el GDD quiere ese riesgo).
 /// Las filas se arman por código, así un ítem nuevo aparece sin tocar la escena.
 /// </summary>
 public partial class InventoryScreen : CanvasLayer
 {
+	// Cada fila guarda su ítem acá, para saber cuál está bajo el mouse.
+	private const string ItemMeta = "item_id";
+
 	[ExportCategory("InventoryScreen")]
 	[ExportGroup("Referencias")]
 	// Para el botón "Usar" de la comida.
@@ -17,15 +21,22 @@ public partial class InventoryScreen : CanvasLayer
 	[Export] public VBoxContainer EntriesContainer;
 	[Export] public Label CapacityLabel;
 
+	[ExportGroup("Colores")]
+	[Export] public Color SectionColor = new Color(1.0f, 0.82f, 0.35f);
+	[Export] public Color SlotTagColor = new Color(1.0f, 0.82f, 0.35f);
+
 	private bool open;
-	private static Texture2D foodIcon;
-	private static Texture2D waterIcon;
+
+	public bool IsOpen => open;
 
 	public override void _Ready()
 	{
 		if (WorldState.Instance != null)
 		{
-			WorldState.Instance.InventoryChanged += OnInventoryChanged;
+			WorldState.Instance.InventoryChanged += RefreshIfOpen;
+			WorldState.Instance.HotbarChanged += RefreshIfOpen;
+			WorldState.Instance.ToolChanged += OnEquipmentChanged;
+			WorldState.Instance.WeaponChanged += OnEquipmentChanged;
 		}
 
 		SetOpen(false);
@@ -35,7 +46,10 @@ public partial class InventoryScreen : CanvasLayer
 	{
 		if (WorldState.Instance != null)
 		{
-			WorldState.Instance.InventoryChanged -= OnInventoryChanged;
+			WorldState.Instance.InventoryChanged -= RefreshIfOpen;
+			WorldState.Instance.HotbarChanged -= RefreshIfOpen;
+			WorldState.Instance.ToolChanged -= OnEquipmentChanged;
+			WorldState.Instance.WeaponChanged -= OnEquipmentChanged;
 		}
 	}
 
@@ -44,10 +58,24 @@ public partial class InventoryScreen : CanvasLayer
 		if (@event.IsActionPressed("toggle_inventory"))
 		{
 			SetOpen(!open);
+			return;
+		}
+
+		if (!open)
+		{
+			return;
+		}
+
+		int slot = HotbarComponent.SlotPressed(@event);
+
+		if (slot >= 0)
+		{
+			AssignToHotbar(HoveredItemId(), slot);
+			GetViewport().SetInputAsHandled();
 		}
 	}
 
-	private void SetOpen(bool value)
+	public void SetOpen(bool value)
 	{
 		open = value;
 
@@ -67,12 +95,26 @@ public partial class InventoryScreen : CanvasLayer
 		}
 	}
 
-	private void OnInventoryChanged()
+	/// <summary>Pone el ítem en la casilla de la hotbar. Público para los tests (el mouse no existe en headless).</summary>
+	public void AssignToHotbar(string itemId, int slot)
+	{
+		if (itemId != null)
+		{
+			WorldState.Instance?.AssignHotbarSlot(slot, itemId);
+		}
+	}
+
+	private void RefreshIfOpen()
 	{
 		if (open)
 		{
 			RefreshEntries();
 		}
+	}
+
+	private void OnEquipmentChanged(int tier)
+	{
+		RefreshIfOpen();
 	}
 
 	private void RefreshEntries()
@@ -86,7 +128,7 @@ public partial class InventoryScreen : CanvasLayer
 
 		if (CapacityLabel != null)
 		{
-			CapacityLabel.Text = $"Espacio: {world.TotalItems}/{world.Capacity}     Herramienta: {ItemCatalog.ToolName(world.Tool)}";
+			CapacityLabel.Text = $"Espacio: {world.TotalItems}/{world.Capacity}";
 		}
 
 		foreach (Node child in EntriesContainer.GetChildren())
@@ -94,12 +136,21 @@ public partial class InventoryScreen : CanvasLayer
 			child.QueueFree();
 		}
 
+		EntriesContainer.AddChild(SectionTitle("Equipo"));
+		EntriesContainer.AddChild(BuildRow(world, ItemCatalog.Pickaxe, null));
+
+		if (world.Weapon != WeaponTier.None)
+		{
+			EntriesContainer.AddChild(BuildRow(world, ItemCatalog.Sword, null));
+		}
+
+		EntriesContainer.AddChild(SectionTitle("Mochila"));
 		bool any = false;
 
 		foreach (var (itemId, count) in world.GetItems())
 		{
 			any = true;
-			EntriesContainer.AddChild(BuildRow(itemId, count));
+			EntriesContainer.AddChild(BuildRow(world, itemId, count));
 		}
 
 		if (!any)
@@ -108,25 +159,34 @@ public partial class InventoryScreen : CanvasLayer
 		}
 	}
 
-	/// <summary>Ícono + nombre + cantidad + botones de acción de un ítem.</summary>
-	private Control BuildRow(string itemId, int count)
+	/// <summary>Ícono, nombre, cantidad, casilla de la hotbar y botones. <paramref name="count"/> es null para el equipo.</summary>
+	private Control BuildRow(WorldState world, string itemId, int? count)
 	{
-		var row = new HBoxContainer();
+		var row = new HBoxContainer
+		{
+			// Pass: la fila detecta el mouse, pero sus botones siguen recibiendo el clic.
+			MouseFilter = Control.MouseFilterEnum.Pass,
+		};
+		row.SetMeta(ItemMeta, itemId);
 		row.AddThemeConstantOverride("separation", 12);
 
 		row.AddChild(new TextureRect
 		{
-			Texture = GetIcon(itemId),
+			Texture = ItemDisplay.Icon(itemId, world.Tool, world.Weapon),
 			CustomMinimumSize = new Vector2(32, 32),
 			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 			StretchMode = TextureRect.StretchModeEnum.Scale,
+			TextureFilter = CanvasItem.TextureFilterEnum.Nearest,
 		});
 
+		string name = ItemDisplay.Name(itemId, world.Tool, world.Weapon);
 		row.AddChild(new Label
 		{
-			Text = $"{ItemCatalog.DisplayName(itemId)}   x{count}",
+			Text = count.HasValue ? $"{name}   x{count}" : name,
 			CustomMinimumSize = new Vector2(220, 0),
 		});
+
+		row.AddChild(SlotTag(world.HotbarSlotOf(itemId)));
 
 		if (ItemCatalog.IsConsumable(itemId))
 		{
@@ -135,39 +195,48 @@ public partial class InventoryScreen : CanvasLayer
 			row.AddChild(useButton);
 		}
 
-		var dropButton = new Button { Text = "Soltar 1" };
-		dropButton.Pressed += () => WorldState.Instance?.RemoveItem(itemId);
-		row.AddChild(dropButton);
+		if (count.HasValue)
+		{
+			var dropButton = new Button { Text = "Soltar 1" };
+			dropButton.Pressed += () => WorldState.Instance?.RemoveItem(itemId);
+			row.AddChild(dropButton);
+		}
 
 		return row;
 	}
 
-	/// <summary>
-	/// Los minerales usan la MISMA textura procedural del bloque 3D (ver
-	/// MineralTextureFactory), así que siempre hay ícono sin ningún .png en
-	/// disco. La comida, que no es un bloque, usa un cuadro de color plano.
-	/// </summary>
-	private static Texture2D GetIcon(string itemId)
+	// "[3]" si el ítem está en la casilla 3 de la hotbar; vacío si no está.
+	private Label SlotTag(int slot)
 	{
-		if (System.Enum.TryParse(itemId, out MineralType mineral))
+		var tag = new Label
 		{
-			return MineralTextureFactory.GetBlockIcon(mineral);
-		}
-
-		if (itemId == ItemCatalog.Water)
-		{
-			waterIcon ??= FlatIcon(new Color(0.25f, 0.5f, 0.85f));
-			return waterIcon;
-		}
-
-		foodIcon ??= FlatIcon(new Color(0.85f, 0.55f, 0.25f));
-		return foodIcon;
+			Text = slot >= 0 ? $"[{slot + 1}]" : "",
+			CustomMinimumSize = new Vector2(32, 0),
+		};
+		tag.AddThemeColorOverride("font_color", SlotTagColor);
+		return tag;
 	}
 
-	private static Texture2D FlatIcon(Color color)
+	private Label SectionTitle(string text)
 	{
-		Image image = Image.CreateEmpty(16, 16, false, Image.Format.Rgba8);
-		image.Fill(color);
-		return ImageTexture.CreateFromImage(image);
+		var title = new Label { Text = text };
+		title.AddThemeColorOverride("font_color", SectionColor);
+		return title;
+	}
+
+	// La fila bajo el mouse (o la fila del botón bajo el mouse), o null.
+	private string HoveredItemId()
+	{
+		Control hovered = GetViewport().GuiGetHoveredControl();
+
+		for (Node node = hovered; node != null && node != EntriesContainer; node = node.GetParent())
+		{
+			if (node.HasMeta(ItemMeta))
+			{
+				return node.GetMeta(ItemMeta).AsString();
+			}
+		}
+
+		return null;
 	}
 }

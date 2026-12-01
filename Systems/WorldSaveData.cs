@@ -20,6 +20,9 @@ public sealed class WorldSaveData
 	public int CampLevel { get; set; }
 	public int Day { get; set; }
 	public int CurrentLevel { get; set; }
+	// Ids de las 6 casillas ("" = vacía). null en partidas guardadas antes de la hotbar.
+	public List<string> Hotbar { get; set; }
+	public int HotbarSelected { get; set; }
 	// Vida por id ("player", "camp").
 	public Dictionary<string, int> Health { get; set; } = new();
 	public List<RoomCoordDto> OpenedChests { get; set; } = new();

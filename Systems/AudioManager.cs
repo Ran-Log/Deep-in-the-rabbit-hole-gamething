@@ -178,6 +178,10 @@ public partial class AudioManager : Node
 				lamp.Toggled += _ => Play(UiClick, -6.0f);
 				break;
 
+			case HotbarComponent hotbar:
+				hotbar.SlotSelected += _ => Play(UiClick, -10.0f);
+				break;
+
 			case DayNightCycle dayNight:
 				dayNight.NightStarted += _ => { Play(NightFalls); SetNight(true); };
 				dayNight.DayStarted += _ => SetNight(false);

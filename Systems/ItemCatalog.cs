@@ -7,6 +7,10 @@ public static class ItemCatalog
 	public const string Food = "Food";
 	public const string Water = "Water";
 
+	// Equipo: no ocupa espacio en la mochila, pero se puede poner en la hotbar.
+	public const string Pickaxe = "Pickaxe";
+	public const string Sword = "Sword";
+
 	// Lo que hace una ración: baja el hambre y cura un poco (GDD: "en algunos casos recuperan vida").
 	public const int FoodHunger = 40;
 	public const int FoodHeal = 10;
@@ -24,6 +28,11 @@ public static class ItemCatalog
 		return itemId == Food || itemId == Water;
 	}
 
+	public static bool IsEquipment(string itemId)
+	{
+		return itemId == Pickaxe || itemId == Sword;
+	}
+
 	public static string DisplayName(string itemId)
 	{
 		return itemId switch
@@ -35,6 +44,8 @@ public static class ItemCatalog
 			"Bedrock" => "Roca madre",
 			Food => "Ración de comida",
 			Water => "Cantimplora de agua",
+			Pickaxe => "Pico",
+			Sword => "Espada",
 			_ => itemId,
 		};
 	}

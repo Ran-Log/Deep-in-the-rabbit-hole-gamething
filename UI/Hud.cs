@@ -200,7 +200,8 @@ public partial class Hud : CanvasLayer
 		if (ShowDebug)
 		{
 			int blockCount = BlockGrid.Instance?.BlockCount ?? 0;
-			DebugLabel.Text = $"FPS {Engine.GetFramesPerSecond():0}   Bloques {blockCount}";
+			// Los atajos de debug van acá y no en la ayuda (P): el jugador del ejecutable no los tiene.
+			DebugLabel.Text = $"FPS {Engine.GetFramesPerSecond():0}   Bloques {blockCount}\nF1 volar · F2 día/noche · F3 materiales";
 		}
 	}
 

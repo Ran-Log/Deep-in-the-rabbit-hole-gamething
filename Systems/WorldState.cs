@@ -15,6 +15,10 @@ public partial class WorldState : Node
 	[Signal]
 	public delegate void InventoryChangedEventHandler();
 
+	// Cambió una casilla de la hotbar o la seleccionada.
+	[Signal]
+	public delegate void HotbarChangedEventHandler();
+
 	[Signal]
 	public delegate void ToolChangedEventHandler(int tier);
 
@@ -94,6 +98,7 @@ public partial class WorldState : Node
 		GD.Print($"WorldState: partida nueva, semilla {Seed}.");
 
 		EmitSignal(SignalName.InventoryChanged);
+		EmitSignal(SignalName.HotbarChanged);
 		EmitSignal(SignalName.ToolChanged, (int)Tool);
 		EmitSignal(SignalName.WeaponChanged, (int)Weapon);
 		EmitSignal(SignalName.LightChanged, LightLevel);
@@ -215,6 +220,41 @@ public partial class WorldState : Node
 	{
 		state.Capacity += extraSlots;
 		EmitSignal(SignalName.InventoryChanged);
+	}
+
+	// --- Hotbar ---
+
+	public int HotbarSelected => state.Hotbar.Selected;
+
+	// null = mano vacía.
+	public string SelectedHotbarItem => state.Hotbar.SelectedId;
+
+	public string GetHotbarItem(int slot) => state.Hotbar.Get(slot);
+
+	public int HotbarSlotOf(string itemId) => state.Hotbar.SlotOf(itemId);
+
+	// Si la casilla se puede usar ya: el pico siempre, la espada si se forjó, lo demás si queda.
+	public bool IsHotbarItemUsable(string itemId)
+	{
+		int count = itemId == null ? 0 : GetItemCount(itemId);
+		return Hotbar.IsUsable(itemId, count, Weapon != WeaponTier.None);
+	}
+
+	public void SelectHotbarSlot(int slot)
+	{
+		if (slot == state.Hotbar.Selected)
+		{
+			return;
+		}
+
+		state.Hotbar.Select(slot);
+		EmitSignal(SignalName.HotbarChanged);
+	}
+
+	public void AssignHotbarSlot(int slot, string itemId)
+	{
+		state.Hotbar.Assign(slot, itemId);
+		EmitSignal(SignalName.HotbarChanged);
 	}
 
 	// --- Equipamiento ---

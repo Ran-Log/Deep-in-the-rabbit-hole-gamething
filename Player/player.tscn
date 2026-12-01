@@ -16,6 +16,8 @@
 [ext_resource type="Script" path="res://Player/Components/MapRevealer.cs" id="14_map"]
 [ext_resource type="PackedScene" path="res://Player/player_model.tscn" id="15_model"]
 [ext_resource type="Script" path="res://Player/HitFeedback.cs" id="16_hit"]
+[ext_resource type="Script" path="res://Player/Components/HotbarComponent.cs" id="17_hotbar"]
+[ext_resource type="PackedScene" path="res://UI/HotbarBar.tscn" id="18_hotbar_bar"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8gbba"]
 radius = 0.6665039
@@ -101,6 +103,10 @@ Camera = NodePath("../CameraRig/Camera3D")
 ExcludedBody = NodePath("..")
 Mining = NodePath("../MiningComponent")
 
+[node name="HotbarComponent" type="Node" parent="." node_paths=PackedStringArray("Build")]
+script = ExtResource("17_hotbar")
+Build = NodePath("../BuildComponent")
+
 [node name="EatComponent" type="Node" parent="." node_paths=PackedStringArray("Health", "Hunger", "Thirst")]
 script = ExtResource("10_eat")
 Health = NodePath("../Health")
@@ -115,6 +121,8 @@ Build = NodePath("../BuildComponent")
 Equipment = NodePath("../Equipment")
 Hunger = NodePath("../Hunger")
 Thirst = NodePath("../Thirst")
+
+[node name="HotbarBar" parent="." instance=ExtResource("18_hotbar_bar")]
 
 [node name="MapRevealer" type="Node" parent="." node_paths=PackedStringArray("Body")]
 script = ExtResource("14_map")
