@@ -56,6 +56,9 @@
 [ext_resource type="AudioStream" path="res://Assets/Audio/sfx/confirmation_004.ogg" id="54_snd"]
 [ext_resource type="AudioStream" path="res://Assets/Audio/ambience/dungeon_ambient_1.ogg" id="55_snd"]
 [ext_resource type="AudioStream" path="res://Assets/Audio/ambience/dark_cavern_ambient_002.ogg" id="56_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/music/menu_a_place_i_call_home.ogg" id="music_menu"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/music/day_thael_mines.ogg" id="music_day"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/music/night_sneaking_around.ogg" id="music_night"]
 [ext_resource type="AudioStream" path="res://Assets/Audio/sfx/explosionCrunch_000.ogg" id="57_snd"]
 [ext_resource type="AudioStream" path="res://Assets/Audio/sfx/explosionCrunch_001.ogg" id="58_snd"]
 [ext_resource type="AudioStream" path="res://Assets/Audio/sfx/explosionCrunch_002.ogg" id="59_snd"]
@@ -293,6 +296,9 @@ Upgrade = ExtResource("53_snd")
 Victory = ExtResource("54_snd")
 DayAmbience = ExtResource("55_snd")
 NightAmbience = ExtResource("56_snd")
+MenuMusic = ExtResource("music_menu")
+DayMusic = ExtResource("music_day")
+NightMusic = ExtResource("music_night")
 Footstep = SubResource("Rand_Footstep")
 BackpackOpen = SubResource("Rand_Backpack")
 PageFlip = SubResource("Rand_PageFlip")

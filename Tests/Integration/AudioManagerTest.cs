@@ -33,6 +33,45 @@ public class AudioManagerTest
 		}
 	}
 
+	// Spec 209: música CC0 en el menú, de día y de noche, y en loop.
+	[TestCase]
+	public void HayMusicaParaElMenuElDiaYLaNoche()
+	{
+		AudioManager audio = AudioManager.Instance;
+
+		foreach (AudioStream music in new[] { audio.MenuMusic, audio.DayMusic, audio.NightMusic })
+		{
+			AssertThat(music).IsNotNull();
+			AssertThat(((AudioStreamOggVorbis)music).Loop).IsTrue();
+		}
+	}
+
+	[TestCase]
+	public void CambiarDeTemaRecuerdaCualSuena()
+	{
+		AudioManager audio = AudioManager.Instance;
+		AudioManager.MusicTrack before = audio.CurrentMusic;
+
+		audio.PlayMusic(AudioManager.MusicTrack.Night);
+		AssertThat(audio.CurrentMusic).IsEqual(AudioManager.MusicTrack.Night);
+
+		audio.PlayMusic(AudioManager.MusicTrack.Menu);
+		AssertThat(audio.CurrentMusic).IsEqual(AudioManager.MusicTrack.Menu);
+
+		audio.PlayMusic(before);
+	}
+
+	[TestCase]
+	public async Task UnMenuPrincipalPoneLaMusicaDelMenu()
+	{
+		AudioManager.Instance.PlayMusic(AudioManager.MusicTrack.None);
+
+		ISceneRunner runner = ISceneRunner.Load("res://UI/MainMenu.tscn", autoFree: true);
+		await runner.AwaitIdleFrame();
+
+		AssertThat(AudioManager.Instance.CurrentMusic).IsEqual(AudioManager.MusicTrack.Menu);
+	}
+
 	[TestCase]
 	public async Task UnBotonQueEntraAlArbolSuenaAlPresionarlo()
 	{
