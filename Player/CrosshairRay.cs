@@ -6,6 +6,10 @@ using Godot;
 /// </summary>
 public static class CrosshairRay
 {
+	// Se reutiliza en cada rayo (todo corre en el hilo principal): crear uno nuevo por rayo
+	// deja basura que el recolector de .NET libera tarde (ver ShutdownCleanup).
+	private static readonly Godot.Collections.Array<Rid> exclude = new();
+
 	public readonly struct Hit
 	{
 		public readonly GodotObject Collider;
@@ -42,15 +46,18 @@ public static class CrosshairRay
 		Vector3 from = camera.ProjectRayOrigin(screenCenter);
 		Vector3 to = from + camera.ProjectRayNormal(screenCenter) * (range + cameraBehind);
 
-		var query = PhysicsRayQueryParameters3D.Create(from, to);
+		// "using": la consulta y el resultado se liberan al salir, sin esperar al recolector.
+		using var query = PhysicsRayQueryParameters3D.Create(from, to);
 		query.CollisionMask = collisionMask;
 
 		if (excluded != null)
 		{
-			query.Exclude = new Godot.Collections.Array<Rid> { excluded.GetRid() };
+			exclude.Clear();
+			exclude.Add(excluded.GetRid());
+			query.Exclude = exclude;
 		}
 
-		Godot.Collections.Dictionary result = camera.GetWorld3D().DirectSpaceState.IntersectRay(query);
+		using Godot.Collections.Dictionary result = camera.GetWorld3D().DirectSpaceState.IntersectRay(query);
 
 		if (result.Count == 0)
 		{

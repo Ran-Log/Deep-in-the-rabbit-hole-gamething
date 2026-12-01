@@ -17,6 +17,7 @@ config/icon="res://icon.svg"
 
 [autoload]
 
+ShutdownCleanup="*res://Systems/ShutdownCleanup.cs"
 BlockGrid="*res://World/Blocks/BlockGrid.cs"
 WorldState="*res://Systems/WorldState.cs"
 GameEvents="*res://Shared/GameEvents.cs"

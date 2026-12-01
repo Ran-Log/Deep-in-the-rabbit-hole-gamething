@@ -79,9 +79,11 @@ public partial class BlockGrid : Node
 	// poco más chica que la celda para no contar el piso ni los vecinos.
 	public bool HasBodyInCell(World3D world, Vector3I cell)
 	{
-		var query = new PhysicsShapeQueryParameters3D
+		// Corre en cada frame mientras se construye: la forma y la consulta se liberan al salir.
+		using var shape = new BoxShape3D { Size = Vector3.One * CellSize * 0.9f };
+		using var query = new PhysicsShapeQueryParameters3D
 		{
-			Shape = new BoxShape3D { Size = Vector3.One * CellSize * 0.9f },
+			Shape = shape,
 			Transform = new Transform3D(Basis.Identity, GridToWorld(cell)),
 			CollisionMask = 1,
 		};

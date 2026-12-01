@@ -51,9 +51,17 @@ public partial class CameraRig : Node3D
 
 	private Camera3D camera;
 
+	// El cuerpo del jugador, para que el rayo de la cámara no choque con él. Se arma una vez.
+	private Godot.Collections.Array<Rid> excludeSelf;
+
 	public override void _Ready()
 	{
 		camera = GetNode<Camera3D>("Camera3D");
+
+		if (GetParent() is CollisionObject3D body)
+		{
+			excludeSelf = new Godot.Collections.Array<Rid> { body.GetRid() };
+		}
 
 		targetDistance = Distance;
 		currentDistance = Distance;
@@ -179,14 +187,15 @@ public partial class CameraRig : Node3D
 		Vector3 from = ToGlobal(pivotLocal);
 		Vector3 to = ToGlobal(desiredLocal);
 
-		var query = PhysicsRayQueryParameters3D.Create(from, to, CollisionMask);
+		// "using": la consulta y el resultado se liberan al salir (esto corre en cada frame).
+		using var query = PhysicsRayQueryParameters3D.Create(from, to, CollisionMask);
 
-		if (GetParent() is CollisionObject3D body)
+		if (excludeSelf != null)
 		{
-			query.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
+			query.Exclude = excludeSelf;
 		}
 
-		Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
+		using Godot.Collections.Dictionary hit = GetWorld3D().DirectSpaceState.IntersectRay(query);
 
 		if (hit.Count > 0)
 		{
