@@ -8,7 +8,8 @@ Caíste por un agujero hecho por unas alimañas y apareciste en un extraño sist
 
 ## Jugar
 
-- **Descarga (Windows):** la página de itch.io del juego (link en la entrega).
+- **Descarga (Windows):** [itch.io](https://joaquincardenasp.itch.io/deep-in-the-rabbit-hole)
+- **Trailer:** [YouTube](https://youtu.be/n7e6iXDaBhw)
 - **Desde el código:** abrir la carpeta con Godot 4.7.1 **.NET** y ejecutar (F5). La escena principal es el menú de inicio.
 
 ### Cómo se gana y se pierde
