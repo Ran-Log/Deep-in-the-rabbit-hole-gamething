@@ -2,6 +2,8 @@
 .godot/
 /android/
 *.md
+# El README sí va al repo (la documentación interna, no).
+!/README.md
 
 # Salida de compilación de .NET (se regenera con cada build)
 bin/
