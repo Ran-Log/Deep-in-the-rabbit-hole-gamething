@@ -64,11 +64,33 @@ public partial class AudioManager : Node
 	[Export] public AudioStream NightAmbience;
 	[Export] public float AmbienceFadeSeconds = 3.0f;
 
+	[ExportGroup("Música")]
+	// CC0 (ver Assets/Audio/music/CREDITS.txt). Suena encima del ambiente, más bajo.
+	[Export] public AudioStream MenuMusic;
+	[Export] public AudioStream DayMusic;
+	[Export] public AudioStream NightMusic;
+	[Export] public float MusicVolumeDb = -8.0f;
+	[Export] public float MusicFadeSeconds = 2.5f;
+
+	public enum MusicTrack
+	{
+		None,
+		Menu,
+		Day,
+		Night,
+	}
+
+	private const float SilentDb = -40.0f;
+
 	private readonly AudioStreamPlayer[] voices = new AudioStreamPlayer[SfxVoices];
 	private int nextVoice;
 	private AudioStreamPlayer dayPlayer;
 	private AudioStreamPlayer nightPlayer;
+	private readonly System.Collections.Generic.Dictionary<MusicTrack, AudioStreamPlayer> musicPlayers = new();
 	private int lastPlayerHealth = -1;
+
+	// Qué tema está sonando (para los tests).
+	public MusicTrack CurrentMusic { get; private set; } = MusicTrack.None;
 
 	// El último sonido que se pidió (para los tests).
 	public AudioStream LastPlayed { get; private set; }
@@ -97,13 +119,15 @@ public partial class AudioManager : Node
 
 		CreateVoices();
 		CreateAmbiencePlayers();
+		CreateMusicPlayers();
 
 		GetTree().NodeAdded += OnNodeAdded;
 
 		if (GameEvents.Instance != null)
 		{
 			GameEvents.Instance.NoteOpened += _ => Play(NoteOpen);
-			GameEvents.Instance.LevelCompleted += () => Play(Victory);
+			// Al ganar se apaga la música para que se escuche la fanfarria.
+			GameEvents.Instance.LevelCompleted += () => { PlayMusic(MusicTrack.None); Play(Victory); };
 		}
 
 		if (SessionJournal.Instance != null)
@@ -235,9 +259,14 @@ public partial class AudioManager : Node
 				break;
 
 			case DayNightCycle dayNight:
-				dayNight.NightStarted += _ => { Play(NightFalls); SetNight(true); };
-				dayNight.DayStarted += _ => SetNight(false);
+				dayNight.NightStarted += _ => { Play(NightFalls); SetNight(true); PlayMusic(MusicTrack.Night); };
+				dayNight.DayStarted += _ => { SetNight(false); PlayMusic(MusicTrack.Day); };
 				SetNight(false);
+				PlayMusic(MusicTrack.Day);
+				break;
+
+			case MainMenu:
+				PlayMusic(MusicTrack.Menu);
 				break;
 
 			case BaseButton button:
@@ -318,6 +347,66 @@ public partial class AudioManager : Node
 		Tween tween = CreateTween().SetParallel();
 		tween.TweenProperty(fadeIn, "volume_db", 0.0f, AmbienceFadeSeconds);
 		tween.TweenProperty(fadeOut, "volume_db", -40.0f, AmbienceFadeSeconds);
+	}
+
+	// Cambia de tema con un fundido cruzado: el nuevo sube mientras los demás bajan y se detienen.
+	public void PlayMusic(MusicTrack track)
+	{
+		if (track == CurrentMusic)
+		{
+			return;
+		}
+
+		CurrentMusic = track;
+		Tween tween = CreateTween().SetParallel();
+		bool fading = false;
+
+		foreach (var (playerTrack, player) in musicPlayers)
+		{
+			if (playerTrack == track && player.Stream != null)
+			{
+				fading = true;
+
+				if (!player.Playing)
+				{
+					player.VolumeDb = SilentDb;
+					player.Play();
+				}
+
+				tween.TweenProperty(player, "volume_db", MusicVolumeDb, MusicFadeSeconds);
+			}
+			else if (player.Playing)
+			{
+				fading = true;
+				tween.TweenProperty(player, "volume_db", SilentDb, MusicFadeSeconds);
+				// Se detiene al terminar de bajar, salvo que mientras tanto lo hayan vuelto a pedir.
+				tween.TweenCallback(Callable.From(() =>
+				{
+					if (CurrentMusic != playerTrack)
+					{
+						player.Stop();
+					}
+				})).SetDelay(MusicFadeSeconds);
+			}
+		}
+
+		// Un Tween sin nada que animar da error: se descarta.
+		if (!fading)
+		{
+			tween.Kill();
+		}
+	}
+
+	private void CreateMusicPlayers()
+	{
+		musicPlayers[MusicTrack.Menu] = new AudioStreamPlayer { Bus = MusicBus, Stream = Looping(MenuMusic) };
+		musicPlayers[MusicTrack.Day] = new AudioStreamPlayer { Bus = MusicBus, Stream = Looping(DayMusic) };
+		musicPlayers[MusicTrack.Night] = new AudioStreamPlayer { Bus = MusicBus, Stream = Looping(NightMusic) };
+
+		foreach (AudioStreamPlayer player in musicPlayers.Values)
+		{
+			AddChild(player);
+		}
 	}
 
 	private void CreateVoices()
