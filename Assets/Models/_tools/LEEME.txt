@@ -1,0 +1,8 @@
+﻿Scripts de Blender para los modelos (correr con Blender 5.3, sin ventana):
+
+- rig_tools.py (Jorge): funciones para unir mallas, materiales, esqueleto, acciones y exportar.
+- add_swing.py: agrega la animación "Swing" (golpe del brazo derecho) al jugador y exporta player_model.glb.
+    blender -b "Assets/PlayerModel/Source/Player Rigged.blend" -P Assets/Models/_tools/add_swing.py -- <carpeta_renders> export <ruta>/Assets/Models/_tools <ruta>/Assets/PlayerModel/player_model.glb "<ruta>/Assets/PlayerModel/Source/Player Rigged.blend"
+  Sin "export" solo genera los renders de revisión del golpe.
+- make_tools.py: crea los picos y espadas de la mano (Assets/Models/Tools/*.glb y Source/Tools.blend).
+    blender -b --factory-startup -P Assets/Models/_tools/make_tools.py -- <ruta>/Assets/Models/Tools <ruta>/Assets/Models/Tools/Source <carpeta_renders>

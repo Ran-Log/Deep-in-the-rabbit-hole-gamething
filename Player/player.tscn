@@ -18,6 +18,12 @@
 [ext_resource type="Script" path="res://Player/HitFeedback.cs" id="16_hit"]
 [ext_resource type="Script" path="res://Player/Components/HotbarComponent.cs" id="17_hotbar"]
 [ext_resource type="PackedScene" path="res://UI/HotbarBar.tscn" id="18_hotbar_bar"]
+[ext_resource type="Script" path="res://Player/Components/HeldItemComponent.cs" id="19_held"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Tools/pickaxe_basic.glb" id="20_pick_basic"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Tools/pickaxe_reinforced.glb" id="21_pick_reinforced"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Tools/pickaxe_advanced.glb" id="22_pick_advanced"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Tools/sword_iron.glb" id="23_sword_iron"]
+[ext_resource type="PackedScene" path="res://Assets/Models/Tools/sword_gold.glb" id="24_sword_gold"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8gbba"]
 radius = 0.6665039
@@ -56,6 +62,12 @@ script = ExtResource("2_cvnsp")
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8395996, -0.25653076, 1.9982219)
+
+[node name="ViewmodelSlot" type="Node3D" parent="CameraRig/Camera3D"]
+visible = false
+position = Vector3(0.42, -0.42, -0.95)
+rotation = Vector3(0.1745, -0.3491, -0.2618)
+scale = Vector3(0.4, 0.4, 0.4)
 
 [node name="Health" type="Node" parent="."]
 script = ExtResource("5_health")
@@ -106,6 +118,23 @@ Hotbar = NodePath("../HotbarComponent")
 
 [node name="HotbarComponent" type="Node" parent="."]
 script = ExtResource("17_hotbar")
+
+[node name="HeldItemComponent" type="Node" parent="." node_paths=PackedStringArray("Hotbar", "Equipment", "Model", "CameraRig", "ViewmodelSlot", "Mining", "Combat", "Eat", "Build")]
+script = ExtResource("19_held")
+Hotbar = NodePath("../HotbarComponent")
+Equipment = NodePath("../Equipment")
+Model = NodePath("../PlayerModel")
+CameraRig = NodePath("../CameraRig")
+ViewmodelSlot = NodePath("../CameraRig/Camera3D/ViewmodelSlot")
+Mining = NodePath("../MiningComponent")
+Combat = NodePath("../CombatComponent")
+Eat = NodePath("../EatComponent")
+Build = NodePath("../BuildComponent")
+PickaxeBasic = ExtResource("20_pick_basic")
+PickaxeReinforced = ExtResource("21_pick_reinforced")
+PickaxeAdvanced = ExtResource("22_pick_advanced")
+SwordIron = ExtResource("23_sword_iron")
+SwordGold = ExtResource("24_sword_gold")
 
 [node name="EatComponent" type="Node" parent="." node_paths=PackedStringArray("Health", "Hunger", "Thirst", "Equipment")]
 script = ExtResource("10_eat")
