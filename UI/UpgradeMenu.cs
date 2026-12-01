@@ -139,23 +139,21 @@ public partial class UpgradeMenu : CanvasLayer
 		}
 	}
 
-	/// <summary>Título, "actual → siguiente", costo (en rojo lo que falta) y el botón.</summary>
+	/// <summary>"Título: actual → siguiente", el costo debajo (en rojo lo que falta) y el botón. Dos líneas, para que entren las 5 filas.</summary>
 	private Control BuildRow(UpgradeOption option, int index)
 	{
 		var row = new HBoxContainer();
 		row.AddThemeConstantOverride("separation", 16);
 
-		var info = new VBoxContainer { CustomMinimumSize = new Vector2(380, 0) };
+		// Ancho fijo para que los botones queden alineados (la fila del campamento es la más larga).
+		var info = new VBoxContainer { CustomMinimumSize = new Vector2(590, 0) };
+		info.AddThemeConstantOverride("separation", 0);
 		row.AddChild(info);
 
-		var title = new Label { Text = option.Title };
-		title.AddThemeFontSizeOverride("font_size", 18);
+		string progress = option.IsMax ? $"{option.Current} (máximo)" : $"{option.Current}  →  {option.Next}";
+		var title = new Label { Text = $"{option.Title}:  {progress}" };
+		title.AddThemeFontSizeOverride("font_size", 17);
 		info.AddChild(title);
-
-		info.AddChild(new Label
-		{
-			Text = option.IsMax ? $"{option.Current} (máximo)" : $"{option.Current}  →  {option.Next}",
-		});
 
 		if (!option.IsMax)
 		{
@@ -164,7 +162,7 @@ public partial class UpgradeMenu : CanvasLayer
 
 		var button = new Button
 		{
-			Text = option.IsMax ? "Al máximo" : "Mejorar",
+			Text = option.IsMax ? "Al máximo" : option.IsCraft ? "Fabricar" : "Mejorar",
 			Disabled = option.IsMax || WorldState.Instance?.HasItems(option.Cost) != true,
 			CustomMinimumSize = new Vector2(110, 0),
 			SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,

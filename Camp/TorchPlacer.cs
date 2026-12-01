@@ -2,7 +2,7 @@ using Godot;
 using System.Linq;
 
 /// <summary>
-/// Antorchas que construye el jugador (B, luego 2). Van en cualquier suelo, para
+/// Antorchas que construye el jugador con carbón en la mano (spec 202d). Van en cualquier suelo, para
 /// iluminar los túneles. Igual que CampDefenses: no se descargan y se guardan en WorldState.
 /// </summary>
 public partial class TorchPlacer : Node3D, IStructurePlacer

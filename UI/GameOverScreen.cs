@@ -91,7 +91,7 @@ public partial class GameOverScreen : CanvasLayer
 
 	private void OnCampDestroyed()
 	{
-		ShowEnd("Destruyeron tu campamento", "Sin refugio no hay cómo pasar la noche. Construye defensas con [B].", canRetry: true);
+		ShowEnd("Destruyeron tu campamento", "Sin refugio no hay cómo pasar la noche. Construye barricadas: piedra en la mano y clic dentro del campamento.", canRetry: true);
 	}
 
 	private void OnLevelCompleted()

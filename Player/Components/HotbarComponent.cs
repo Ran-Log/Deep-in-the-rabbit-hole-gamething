@@ -15,11 +15,6 @@ public partial class HotbarComponent : Node
 	[Signal]
 	public delegate void SelectionChangedEventHandler(string itemId);
 
-	[ExportCategory("HotbarComponent")]
-	[ExportGroup("Referencias")]
-	// Mientras el modo construcción esté abierto, los números eligen la estructura (hasta la 202d).
-	[Export] public BuildComponent Build;
-
 	private string itemInHand;
 
 	// null = mano vacía.
@@ -45,7 +40,7 @@ public partial class HotbarComponent : Node
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (!UiState.PlayerHasControl || Build?.IsActive == true)
+		if (!UiState.PlayerHasControl)
 		{
 			return;
 		}

@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 
 /// <summary>
-/// Mejoras de la estación (GDD 2.1.4: picos, armas y antorchas) y costos de construir.
-/// Los datos salen de Data/Upgrades, Data/Weapons y Data/Lights.
+/// Mejoras de la estación (GDD 2.1.4: picos, armas y antorchas), la trampa que se fabrica ahí
+/// y los costos de construir. Los datos salen de Data/Upgrades, Data/Weapons y Data/Lights.
 /// </summary>
 public static class UpgradeTable
 {
@@ -14,6 +14,9 @@ public static class UpgradeTable
 	public const string CampLine = "Campamento";
 
 	public static readonly string[] Lines = { PickaxeLine, WeaponLine, LightLine, CampLine };
+
+	// No es una mejora (no sube de nivel): fila de fabricar, fuera de Lines.
+	public const string TrapLine = "Trampa de pinchos";
 
 	public const int DefenseStoneCost = 2;
 
@@ -46,7 +49,7 @@ public static class UpgradeTable
 		return true;
 	}
 
-	// Las filas del menú, en orden: pico, arma, antorchas y campamento.
+	// Las filas del menú, en orden: pico, arma, antorchas, campamento y la trampa.
 	public static List<UpgradeOption> Options(PlayerEquipment equipment)
 	{
 		return new List<UpgradeOption>
@@ -55,6 +58,7 @@ public static class UpgradeTable
 			WeaponOption(equipment.Weapon),
 			LightOption(equipment.LightLevel),
 			CampOption(WorldState.Instance?.CampLevel ?? 1),
+			TrapOption(WorldState.Instance?.GetItemCount(ItemCatalog.Trap) ?? 0),
 		};
 	}
 
@@ -74,7 +78,7 @@ public static class UpgradeTable
 		}
 
 		option.Apply(equipment);
-		message = $"¡Mejoraste a {option.Next}!";
+		message = option.IsCraft ? $"Fabricaste: {option.Title}" : $"¡Mejoraste a {option.Next}!";
 		return true;
 	}
 
@@ -107,7 +111,7 @@ public static class UpgradeTable
 
 	private static UpgradeOption WeaponOption(WeaponTier current)
 	{
-		string currentName = GameData.Weapon(current)?.DisplayName ?? "Sin arma (peleas con el pico)";
+		string currentName = GameData.Weapon(current)?.DisplayName ?? "Sin arma";
 		WeaponDefinition next = GameData.NextWeapon(current);
 
 		if (next == null)
@@ -129,6 +133,14 @@ public static class UpgradeTable
 		}
 
 		return new UpgradeOption(LightLine, currentName, next.DisplayName, next.CostByItemId(), equipment => equipment.UpgradeLightTo(next.Level));
+	}
+
+	// Se fabrica las veces que se quiera: gasta TrapCost y entra 1 trampa a la mochila.
+	// Cabe siempre, porque se gastan más ítems de los que entran.
+	private static UpgradeOption TrapOption(int owned)
+	{
+		return new UpgradeOption(TrapLine, $"Tienes {owned}", "+1 trampa", TrapCost,
+			_ => WorldState.Instance?.TryAddItem(ItemCatalog.Trap) == true, isCraft: true);
 	}
 
 	// El campamento no es equipo del jugador: el nivel se guarda directo en WorldState.

@@ -97,15 +97,15 @@ script = ExtResource("8_interaction")
 Camera = NodePath("../CameraRig/Camera3D")
 Player = NodePath("..")
 
-[node name="BuildComponent" type="Node3D" parent="." node_paths=PackedStringArray("Camera", "ExcludedBody", "Mining")]
+[node name="BuildComponent" type="Node3D" parent="." node_paths=PackedStringArray("Camera", "ExcludedBody", "Mining", "Hotbar")]
 script = ExtResource("9_build")
 Camera = NodePath("../CameraRig/Camera3D")
 ExcludedBody = NodePath("..")
 Mining = NodePath("../MiningComponent")
+Hotbar = NodePath("../HotbarComponent")
 
-[node name="HotbarComponent" type="Node" parent="." node_paths=PackedStringArray("Build")]
+[node name="HotbarComponent" type="Node" parent="."]
 script = ExtResource("17_hotbar")
-Build = NodePath("../BuildComponent")
 
 [node name="EatComponent" type="Node" parent="." node_paths=PackedStringArray("Health", "Hunger", "Thirst", "Equipment")]
 script = ExtResource("10_eat")

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://UI/JournalScreen.cs" id="1_journal"]
 
 [node name="JournalScreen" type="CanvasLayer" node_paths=PackedStringArray("Panel", "SectionOption", "SubjectOption", "AmountSpin", "AddButton", "GoalsContainer", "SummaryLabel", "CloseButton")]
+layer = 3
 script = ExtResource("1_journal")
 Panel = NodePath("Panel")
 SectionOption = NodePath("Panel/Margin/VBox/NewGoal/SectionOption")

@@ -7,6 +7,9 @@ public static class ItemCatalog
 	public const string Food = "Food";
 	public const string Water = "Water";
 
+	// Se fabrica en la estación y se coloca desde la hotbar (spec 202d).
+	public const string Trap = "Trap";
+
 	// Equipo: no ocupa espacio en la mochila, pero se puede poner en la hotbar.
 	public const string Pickaxe = "Pickaxe";
 	public const string Sword = "Sword";
@@ -44,6 +47,7 @@ public static class ItemCatalog
 			"Bedrock" => "Roca madre",
 			Food => "Ración de comida",
 			Water => "Cantimplora de agua",
+			Trap => "Trampa de pinchos",
 			Pickaxe => "Pico",
 			Sword => "Espada",
 			_ => itemId,
