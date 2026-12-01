@@ -56,8 +56,8 @@ public class BuildTest
 	public void FabricarLaTrampaGastaLosMaterialesYDaUna()
 	{
 		WorldState world = WorldState.Instance;
-		EnsureAtLeast(IronId, UpgradeTable.TrapCost[IronId]);
-		EnsureAtLeast(StoneId, UpgradeTable.TrapCost[StoneId]);
+		TestInventory.EnsureAtLeast(IronId, UpgradeTable.TrapCost[IronId]);
+		TestInventory.EnsureAtLeast(StoneId, UpgradeTable.TrapCost[StoneId]);
 
 		int trapsBefore = world.GetItemCount(ItemCatalog.Trap);
 		int ironBefore = world.GetItemCount(IronId);
@@ -75,16 +75,5 @@ public class BuildTest
 	private static string NameFor(string itemId)
 	{
 		return BuildComponent.Options[BuildComponent.OptionIndexFor(itemId)].Name;
-	}
-
-	// Solo agrega lo que falta, para no llenar la mochila de la partida real.
-	private static void EnsureAtLeast(string itemId, int amount)
-	{
-		int missing = amount - WorldState.Instance.GetItemCount(itemId);
-
-		if (missing > 0)
-		{
-			AssertThat(WorldState.Instance.TryAddItem(itemId, missing)).IsTrue();
-		}
 	}
 }

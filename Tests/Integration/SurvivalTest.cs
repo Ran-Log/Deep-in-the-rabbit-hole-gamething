@@ -63,7 +63,7 @@ public class SurvivalTest
 	{
 		var (_, need, eat) = await BuildPlayerParts();
 		WorldState world = WorldState.Instance;
-		world.TryAddItem(ItemCatalog.Water, 1);
+		TestInventory.EnsureAtLeast(ItemCatalog.Water, 1);
 		int waterBefore = world.GetItemCount(ItemCatalog.Water);
 
 		AssertThat(eat.TryDrink()).IsFalse(); // sin sed no se gasta

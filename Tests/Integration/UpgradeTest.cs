@@ -48,8 +48,10 @@ public class UpgradeTest
 		try
 		{
 			var (menu, equipment) = await LoadMenu();
-			world.TryAddItem(IronId, 5);
-			world.TryAddItem(CoalId, 2);
+			foreach (var (itemId, amount) in GameData.Weapon(WeaponTier.Iron).CostByItemId())
+			{
+				TestInventory.EnsureAtLeast(itemId, amount);
+			}
 			int ironBefore = world.GetItemCount(IronId);
 
 			AssertThat(menu.Buy(1)).IsTrue();

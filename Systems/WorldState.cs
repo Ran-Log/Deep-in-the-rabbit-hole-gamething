@@ -39,7 +39,14 @@ public partial class WorldState : Node
 	[Signal]
 	public delegate void RoomDiscoveredEventHandler(Vector2I room);
 
-	private static readonly string SavePath = "user://savegame.json";
+	// Los tests (.runsettings define esta variable) juegan en su propia partida, nueva en cada
+	// corrida: así no dependen de la partida del jugador ni la pueden modificar.
+	private const string TestRunVariable = "DITRH_TESTS";
+	private const ulong TestSeed = 12345;
+
+	public static bool IsTestRun { get; } = OS.GetEnvironment(TestRunVariable) == "1";
+
+	private static readonly string SavePath = IsTestRun ? "user://test_savegame.json" : "user://savegame.json";
 
 	// Raciones con las que empieza una partida nueva.
 	private const int StartingFood = 2;
@@ -73,7 +80,12 @@ public partial class WorldState : Node
 
 	public override void _Ready()
 	{
-		if (!LoadFromDisk())
+		// En los tests siempre se parte de cero, con la misma semilla (mundo reproducible).
+		if (IsTestRun)
+		{
+			StartNewGame(TestSeed);
+		}
+		else if (!LoadFromDisk())
 		{
 			StartNewGame();
 		}
