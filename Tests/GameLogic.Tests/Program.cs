@@ -509,6 +509,127 @@ Check("armadura: el golpe se resiste si no la supera", CombatRules.IsResisted(2,
 	Check("pasos: quieto no suma nada", Footsteps.Advance(ref still, 0.0f, 1.7f) == 0 && Math.Abs(still - 0.5f) < 0.001f);
 }
 
+// --- IA: A* sobre la grilla (spec 207, clase 12) ---
+
+{
+	// Fila = z, columna = x. '.' piso, '#' pared que no se rompe, 'B' bloque que sí (cuesta blockCost).
+	GridGraph GraphFrom(string[] map, float blockCost = 6.0f)
+	{
+		return new GridGraph(0, 0, map[0].Length - 1, map.Length - 1, (x, z) => map[z][x] switch
+		{
+			'#' => GridGraph.Blocked,
+			'B' => blockCost,
+			_ => 1.0f,
+		});
+	}
+
+	System.Collections.Generic.List<GraphNode> PathIn(string[] map, (int X, int Z) from, (int X, int Z) to)
+	{
+		GridGraph graph = GraphFrom(map);
+		return AStar.FindPath(graph, graph.GetNode(from.X, from.Z), graph.GetNode(to.X, to.Z));
+	}
+
+	bool IsContinuous(System.Collections.Generic.List<GraphNode> path)
+	{
+		for (int i = 1; i < path.Count; i++)
+		{
+			if (Math.Abs(path[i].X - path[i - 1].X) > 1 || Math.Abs(path[i].Z - path[i - 1].Z) > 1)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	bool Contains(System.Collections.Generic.List<GraphNode> path, int x, int z)
+	{
+		return path.Exists(node => node.X == x && node.Z == z);
+	}
+
+	var straight = PathIn(new[] { "....." }, (0, 0), (4, 0));
+	Check("A*: en un pasillo recto el camino son las 5 celdas en orden",
+		straight.Count == 5 && straight[0].X == 0 && straight[4].X == 4 && IsContinuous(straight));
+
+	var diagonal = PathIn(new[] { "...", "...", "..." }, (0, 0), (2, 2));
+	Check("A*: en campo abierto va en diagonal (3 celdas, no 5)", diagonal.Count == 3);
+
+	string[] wall =
+	{
+		".....",
+		"..#..",
+		"..#..",
+		"..#..",
+		".....",
+	};
+	var around = PathIn(wall, (0, 2), (4, 2));
+	Check("A*: rodea la pared y llega", around.Count > 0 && around[^1].X == 4 && around[^1].Z == 2 && IsContinuous(around));
+	Check("A*: el camino no pisa la pared", !Contains(around, 2, 1) && !Contains(around, 2, 2) && !Contains(around, 2, 3));
+
+	Check("A*: no corta esquinas (diagonal con los dos costados tapados)",
+		PathIn(new[] { ".#", "#." }, (0, 0), (1, 1)).Count == 0);
+
+	string[] closed =
+	{
+		".....",
+		".###.",
+		".#.#.",
+		".###.",
+		".....",
+	};
+	Check("A*: si la meta está encerrada no hay camino", PathIn(closed, (0, 0), (2, 2)).Count == 0);
+
+	string[] shortDetour =
+	{
+		".....",
+		"..B..",
+		".....",
+	};
+	Check("A*: si rodear es corto, rodea el bloque en vez de romperlo", !Contains(PathIn(shortDetour, (0, 1), (4, 1)), 2, 1));
+
+	string[] longDetour =
+	{
+		".B.",
+		".B.",
+		".B.",
+		".B.",
+		".B.",
+		".B.",
+		"...",
+	};
+	Check("A*: si rodear es muy largo, pasa rompiendo el bloque", Contains(PathIn(longDetour, (0, 0), (2, 0)), 1, 0));
+
+	Check("A*: la heurística es la distancia euclidiana (3-4-5)",
+		Math.Abs(AStar.Heuristic(new GraphNode(0, 0, 1), new GraphNode(3, 4, 1)) - 5.0f) < 0.001f);
+
+	Check("A*: el inicio queda con g = 0 y la meta con el costo del camino",
+		straight[0].GValue == 0.0f && Math.Abs(straight[4].GValue - 4.0f) < 0.001f);
+}
+
+// --- IA: árbol de decisión (spec 207, clase 13) ---
+
+{
+	// El ejemplo de la clase: perseguir si Pac-Man es visible, o si está cerca Y quedan menos de 15 pellets.
+	var chase = new ActionNode<(bool Visible, bool Near, int Pellets)>("Chase");
+	var roam = new ActionNode<(bool Visible, bool Near, int Pellets)>("Roam");
+
+	var pellets = new DoubleDecision<(bool Visible, bool Near, int Pellets)>(s => s.Pellets, double.MinValue, 14) { YesNode = chase, NoNode = roam };
+	var near = new ObjectDecision<(bool Visible, bool Near, int Pellets)>(s => s.Near) { YesNode = pellets, NoNode = roam };
+	var root = new ObjectDecision<(bool Visible, bool Near, int Pellets)>(s => s.Visible) { YesNode = chase, NoNode = near };
+
+	Check("árbol: el recorrido de la diapositiva (no visible, cerca, 5 pellets) da Chase", root.Decide((false, true, 5)).Name == "Chase");
+	Check("árbol: visible da Chase aunque esté lejos", root.Decide((true, false, 99)).Name == "Chase");
+	Check("árbol: cerca pero con muchos pellets da Roam", root.Decide((false, true, 20)).Name == "Roam");
+	Check("árbol: ni visible ni cerca da Roam", root.Decide((false, false, 1)).Name == "Roam");
+	Check("árbol: una hoja se devuelve a sí misma", chase.Decide((false, false, 0)) == chase);
+}
+
+// --- RoomMath.RoomOfCell (spec 207: el grafo sabe dónde hay piso) ---
+
+Check("sala de la celda: -6 y 5 son de la sala 0", RoomMath.RoomOfCell(-6, 12) == 0 && RoomMath.RoomOfCell(5, 12) == 0);
+Check("sala de la celda: 6 ya es la sala 1 y 18 la 2", RoomMath.RoomOfCell(6, 12) == 1 && RoomMath.RoomOfCell(18, 12) == 2);
+Check("sala de la celda: -7 es la sala -1 y -18 también", RoomMath.RoomOfCell(-7, 12) == -1 && RoomMath.RoomOfCell(-18, 12) == -1);
+
 Console.WriteLine();
 Console.WriteLine($"{total - failures}/{total} tests OK");
 

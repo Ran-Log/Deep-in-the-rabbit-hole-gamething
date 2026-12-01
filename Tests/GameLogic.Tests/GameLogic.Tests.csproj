@@ -34,6 +34,9 @@
     <Compile Include="../../Player/WeaponTier.cs" Link="WeaponTier.cs" />
     <Compile Include="../../World/Props/ChestLoot.cs" Link="ChestLoot.cs" />
     <Compile Include="../../World/Rooms/ExitHint.cs" Link="ExitHint.cs" />
+    <Compile Include="../../Enemies/AI/DecisionTree.cs" Link="DecisionTree.cs" />
+    <Compile Include="../../Enemies/AI/GridGraph.cs" Link="GridGraph.cs" />
+    <Compile Include="../../Enemies/AI/AStar.cs" Link="AStar.cs" />
   </ItemGroup>
 
 </Project>

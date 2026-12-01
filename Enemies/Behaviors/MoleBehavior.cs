@@ -1,28 +1,35 @@
 using Godot;
 
 /// <summary>
-/// Topo (GDD): cava túneles hacia el jugador. Seek al jugador desde lejos; las paredes no
-/// lo detienen porque rompe bloques rápido (su BlockDamage es alto en Mole.tscn).
+/// Topo (GDD): cava túneles hacia el jugador.
+/// Árbol:  ¿huele al jugador? → sí: Dig / no: Idle
+/// No usa A*: rompe cualquier bloque rápido (BlockDamage alto en Mole.tscn), así que para él
+/// todo el grafo sería pasable y el mejor camino es la línea recta (Seek).
 /// </summary>
 public partial class MoleBehavior : EnemyBehavior
 {
+	public const string Dig = "Dig";
+
 	[ExportCategory("MoleBehavior")]
 	[ExportGroup("Detección")]
 	// Lo "huele" desde lejos, a través de las paredes.
 	[Export] public float DetectRange = 40.0f;
 
-	public override Node3D ChooseTarget(Enemy enemy)
+	protected override DecisionTreeNode<Enemy> BuildTree()
 	{
-		return IsWithin(enemy, enemy.Player, DetectRange) ? enemy.Player : null;
+		var dig = new ActionNode<Enemy>(Dig);
+		var idle = new ActionNode<Enemy>(Idle);
+
+		return new ObjectDecision<Enemy>(enemy => IsWithin(enemy, enemy.Player, DetectRange)) { YesNode = dig, NoNode = idle };
 	}
 
-	public override Vector3 ChooseDirection(Enemy enemy, Node3D target, float delta)
+	protected override EnemyIntent Act(string action, Enemy enemy, float delta)
 	{
-		if (target == null)
+		if (action != Dig)
 		{
-			return Vector3.Zero;
+			return EnemyIntent.None;
 		}
 
-		return Steering.Seek(enemy.GlobalPosition, target.GlobalPosition, enemy.AttackRange * 0.8f);
+		return new EnemyIntent(enemy.Player, Steering.Seek(enemy.GlobalPosition, enemy.Player.GlobalPosition, enemy.AttackRange * 0.8f));
 	}
 }
