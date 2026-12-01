@@ -39,8 +39,25 @@ public partial class AudioManager : Node
 	[Export] public float ExplosionPitch = 0.8f;
 	[Export] public AudioStream Victory;
 
+	[ExportGroup("Interacciones")]
+	[Export] public AudioStream BedRest;
+	[Export] public AudioStream TorchToggle;
+	// La grieta usa BlockBreak más grave (un golpe sordo al caer).
+	[Export] public float DescendPitch = 0.6f;
+	[Export] public AudioStream ItemDrop;
+
+	[ExportGroup("Jugador")]
+	[Export] public AudioStream Footstep;
+	// Los pasos van bajo: se oyen todo el tiempo y no deben tapar lo demás.
+	[Export] public float FootstepVolumeDb = -14.0f;
+
 	[ExportGroup("Interfaz")]
 	[Export] public AudioStream UiClick;
+	[Export] public AudioStream UiHover;
+	[Export] public AudioStream BackpackOpen;
+	[Export] public AudioStream StationOpen;
+	[Export] public AudioStream PageFlip;
+	[Export] public AudioStream BookClose;
 
 	[ExportGroup("Ambiente")]
 	[Export] public AudioStream DayAmbience;
@@ -67,6 +84,10 @@ public partial class AudioManager : Node
 		{
 			Instance = null;
 		}
+
+		// Son eventos estáticos: si no se desconectan, siguen apuntando a este nodo ya liberado.
+		UiState.ScreenOpened -= OnScreenOpened;
+		UiState.ScreenClosed -= OnScreenClosed;
 	}
 
 	public override void _Ready()
@@ -89,6 +110,15 @@ public partial class AudioManager : Node
 		{
 			SessionJournal.Instance.GoalCompleted += _ => Play(Upgrade, -4.0f);
 		}
+
+		// Solo mejoras reales (pico, arma, antorchas, campamento): no suena al cargar ni en partida nueva.
+		if (WorldState.Instance != null)
+		{
+			WorldState.Instance.Upgraded += (_, _) => Play(Upgrade);
+		}
+
+		UiState.ScreenOpened += OnScreenOpened;
+		UiState.ScreenClosed += OnScreenClosed;
 
 		SetNight(false);
 	}
@@ -164,10 +194,32 @@ public partial class AudioManager : Node
 				barrel.Drank += () => Play(Eat);
 				break;
 
-			case PlayerEquipment equipment:
-				equipment.ToolChanged += _ => Play(Upgrade);
-				equipment.WeaponChanged += _ => Play(Upgrade);
-				equipment.LightChanged += _ => Play(Upgrade);
+			case Bed bed:
+				bed.Rested += () => Play(BedRest);
+				break;
+
+			case Torch torch:
+				torch.LitChanged += _ => Play(TorchToggle);
+				break;
+
+			case ExitCrack crack:
+				crack.Used += () => Play(BlockBreak, 0.0f, DescendPitch);
+				break;
+
+			case FootstepComponent steps:
+				steps.Stepped += () => Play(Footstep, FootstepVolumeDb);
+				break;
+
+			case WorldMap map:
+				map.FullMapToggled += _ => Play(PageFlip, -4.0f);
+				break;
+
+			case InventoryScreen inventory:
+				inventory.ItemDropped += _ => Play(ItemDrop);
+				break;
+
+			case UpgradeMenu menu:
+				menu.Crafted += _ => Play(Build);
 				break;
 
 			case BuildComponent build:
@@ -190,6 +242,47 @@ public partial class AudioManager : Node
 
 			case BaseButton button:
 				button.Pressed += () => Play(UiClick, -4.0f);
+				// Hover: un clic suave, solo si el botón se puede usar.
+				button.MouseEntered += () =>
+				{
+					if (!button.Disabled)
+					{
+						Play(UiHover, -12.0f);
+					}
+				};
+				break;
+		}
+	}
+
+	// Cada pantalla suena distinto al abrirse (UiState avisa; ver spec 203).
+	private void OnScreenOpened(Node screen)
+	{
+		switch (screen)
+		{
+			case InventoryScreen:
+				Play(BackpackOpen);
+				break;
+			case UpgradeMenu:
+				Play(StationOpen);
+				break;
+			case JournalScreen:
+				Play(PageFlip);
+				break;
+			case PauseMenu:
+				Play(UiClick, -4.0f);
+				break;
+		}
+	}
+
+	private void OnScreenClosed(Node screen)
+	{
+		switch (screen)
+		{
+			case InventoryScreen:
+				Play(BackpackOpen, -4.0f);
+				break;
+			case JournalScreen:
+				Play(BookClose, -4.0f);
 				break;
 		}
 	}

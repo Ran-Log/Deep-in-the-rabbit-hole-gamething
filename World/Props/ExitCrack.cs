@@ -6,6 +6,10 @@ using Godot;
 /// </summary>
 public partial class ExitCrack : Interactable
 {
+	// Se bajó al siguiente nivel (en el último nivel suena la victoria, no esto).
+	[Signal]
+	public delegate void UsedEventHandler();
+
 	public override string GetPrompt(Player player)
 	{
 		return GameData.CurrentLevel?.ExitPrompt ?? "Bajar por la grieta";
@@ -21,6 +25,8 @@ public partial class ExitCrack : Interactable
 			return;
 		}
 
+		// Antes de recargar la escena: el AudioManager es un autoload, así que el sonido sigue.
+		EmitSignal(SignalName.Used);
 		WorldState.Instance.AdvanceLevel();
 		GetTree().ReloadCurrentScene();
 	}

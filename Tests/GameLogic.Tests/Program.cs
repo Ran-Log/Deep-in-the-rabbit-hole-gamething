@@ -494,6 +494,21 @@ Check("armadura: el golpe se resiste si no la supera", CombatRules.IsResisted(2,
 		&& HeldItemRules.ModelFor("", ToolTier.Basic, WeaponTier.Gold) == HeldModel.None);
 }
 
+// --- Pasos (spec 203) ---
+
+{
+	float carried = 0.0f;
+	Check("pasos: menos de un paso no suena", Footsteps.Advance(ref carried, 1.0f, 1.7f) == 0 && Math.Abs(carried - 1.0f) < 0.001f);
+	Check("pasos: al completar el paso suena uno y guarda el resto",
+		Footsteps.Advance(ref carried, 1.0f, 1.7f) == 1 && Math.Abs(carried - 0.3f) < 0.001f);
+
+	float running = 0.0f;
+	Check("pasos: una distancia larga da varios pasos", Footsteps.Advance(ref running, 5.2f, 1.7f) == 3 && Math.Abs(running - 0.1f) < 0.001f);
+
+	float still = 0.5f;
+	Check("pasos: quieto no suma nada", Footsteps.Advance(ref still, 0.0f, 1.7f) == 0 && Math.Abs(still - 0.5f) < 0.001f);
+}
+
 Console.WriteLine();
 Console.WriteLine($"{total - failures}/{total} tests OK");
 

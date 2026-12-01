@@ -6,6 +6,10 @@ using Godot;
 /// </summary>
 public partial class Bed : Interactable
 {
+	// Se pudo descansar (lo escucha el audio).
+	[Signal]
+	public delegate void RestedEventHandler();
+
 	[ExportCategory("Bed")]
 	[ExportGroup("Descanso")]
 	// Un enemigo a menos de esta distancia (metros) impide dormir.
@@ -38,6 +42,7 @@ public partial class Bed : Interactable
 		// Después de saltar al amanecer, para que se guarde el día nuevo.
 		WorldState.Instance?.Save(player.GlobalPosition);
 		GameEvents.PostMessage("Descansaste. Vida recuperada y partida guardada");
+		EmitSignal(SignalName.Rested);
 	}
 
 	private DayNightCycle FindDayNight()

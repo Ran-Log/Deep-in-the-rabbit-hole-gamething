@@ -61,6 +61,24 @@
 [ext_resource type="AudioStream" path="res://Assets/Audio/sfx/explosionCrunch_002.ogg" id="59_snd"]
 [ext_resource type="AudioStream" path="res://Assets/Audio/sfx/explosionCrunch_003.ogg" id="60_snd"]
 [ext_resource type="AudioStream" path="res://Assets/Audio/sfx/explosionCrunch_004.ogg" id="61_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/footstep_concrete_000.ogg" id="62_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/footstep_concrete_001.ogg" id="63_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/footstep_concrete_002.ogg" id="64_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/footstep_concrete_003.ogg" id="65_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/footstep_concrete_004.ogg" id="66_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/cloth1.ogg" id="67_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/cloth2.ogg" id="68_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/cloth3.ogg" id="69_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/cloth4.ogg" id="70_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/bookFlip1.ogg" id="71_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/bookFlip2.ogg" id="72_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/bookFlip3.ogg" id="73_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/bookClose.ogg" id="74_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/metalLatch.ogg" id="75_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/metalClick.ogg" id="76_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/creak2.ogg" id="77_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/creak3.ogg" id="78_snd"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/sfx/dropLeather.ogg" id="79_snd"]
 
 [sub_resource type="AudioStreamRandomizer" id="Rand_MineHit"]
 random_pitch = 1.08
@@ -210,6 +228,50 @@ stream_3/weight = 1.0
 stream_4/stream = ExtResource("61_snd")
 stream_4/weight = 1.0
 
+[sub_resource type="AudioStreamRandomizer" id="Rand_Footstep"]
+random_pitch = 1.1
+streams_count = 5
+stream_0/stream = ExtResource("62_snd")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("63_snd")
+stream_1/weight = 1.0
+stream_2/stream = ExtResource("64_snd")
+stream_2/weight = 1.0
+stream_3/stream = ExtResource("65_snd")
+stream_3/weight = 1.0
+stream_4/stream = ExtResource("66_snd")
+stream_4/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_Backpack"]
+random_pitch = 1.08
+streams_count = 4
+stream_0/stream = ExtResource("67_snd")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("68_snd")
+stream_1/weight = 1.0
+stream_2/stream = ExtResource("69_snd")
+stream_2/weight = 1.0
+stream_3/stream = ExtResource("70_snd")
+stream_3/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_PageFlip"]
+random_pitch = 1.08
+streams_count = 3
+stream_0/stream = ExtResource("71_snd")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("72_snd")
+stream_1/weight = 1.0
+stream_2/stream = ExtResource("73_snd")
+stream_2/weight = 1.0
+
+[sub_resource type="AudioStreamRandomizer" id="Rand_BedRest"]
+random_pitch = 1.05
+streams_count = 2
+stream_0/stream = ExtResource("77_snd")
+stream_0/weight = 1.0
+stream_1/stream = ExtResource("78_snd")
+stream_1/weight = 1.0
+
 [node name="AudioManager" type="Node"]
 script = ExtResource("1_audio")
 MineHit = SubResource("Rand_MineHit")
@@ -231,3 +293,12 @@ Upgrade = ExtResource("53_snd")
 Victory = ExtResource("54_snd")
 DayAmbience = ExtResource("55_snd")
 NightAmbience = ExtResource("56_snd")
+Footstep = SubResource("Rand_Footstep")
+BackpackOpen = SubResource("Rand_Backpack")
+PageFlip = SubResource("Rand_PageFlip")
+BedRest = SubResource("Rand_BedRest")
+BookClose = ExtResource("74_snd")
+StationOpen = ExtResource("75_snd")
+TorchToggle = ExtResource("76_snd")
+ItemDrop = ExtResource("79_snd")
+UiHover = ExtResource("44_snd")

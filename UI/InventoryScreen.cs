@@ -11,6 +11,10 @@ public partial class InventoryScreen : CanvasLayer
 	// Cada fila guarda su ítem acá, para saber cuál está bajo el mouse.
 	private const string ItemMeta = "item_id";
 
+	// Se soltó 1 de un ítem (lo escucha el audio).
+	[Signal]
+	public delegate void ItemDroppedEventHandler(string itemId);
+
 	[ExportCategory("InventoryScreen")]
 	[ExportGroup("Referencias")]
 	// Para el botón "Usar" de la comida.
@@ -101,6 +105,15 @@ public partial class InventoryScreen : CanvasLayer
 		if (itemId != null)
 		{
 			WorldState.Instance?.AssignHotbarSlot(slot, itemId);
+		}
+	}
+
+	/// <summary>Suelta 1 del ítem (el botón "Soltar 1"). Público para los tests.</summary>
+	public void DropOne(string itemId)
+	{
+		if (WorldState.Instance?.RemoveItem(itemId) == true)
+		{
+			EmitSignal(SignalName.ItemDropped, itemId);
 		}
 	}
 
@@ -198,7 +211,7 @@ public partial class InventoryScreen : CanvasLayer
 		if (count.HasValue)
 		{
 			var dropButton = new Button { Text = "Soltar 1" };
-			dropButton.Pressed += () => WorldState.Instance?.RemoveItem(itemId);
+			dropButton.Pressed += () => DropOne(itemId);
 			row.AddChild(dropButton);
 		}
 

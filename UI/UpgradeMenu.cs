@@ -9,6 +9,10 @@ public partial class UpgradeMenu : CanvasLayer
 {
 	public const string Group = "upgrade_menu";
 
+	// Se fabricó algo (ej. una trampa); las mejoras ya avisan por WorldState.Upgraded.
+	[Signal]
+	public delegate void CraftedEventHandler(string title);
+
 	[ExportCategory("UpgradeMenu")]
 	[ExportGroup("Nodos de UI")]
 	[Export] public Control Panel;
@@ -108,9 +112,15 @@ public partial class UpgradeMenu : CanvasLayer
 			return false;
 		}
 
-		bool bought = UpgradeTable.TryBuy(options[rowIndex], equipment, out string message);
+		UpgradeOption option = options[rowIndex];
+		bool bought = UpgradeTable.TryBuy(option, equipment, out string message);
 		GameEvents.PostMessage(message);
 		Refresh();
+
+		if (bought && option.IsCraft)
+		{
+			EmitSignal(SignalName.Crafted, option.Title);
+		}
 
 		return bought;
 	}
