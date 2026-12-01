@@ -1,8 +1,10 @@
 using Godot;
 
 /// <summary>
-/// Menú de pausa (Esc): detiene el juego y ofrece continuar, guardar y volver al menú,
+/// Menú de pausa (P): detiene el juego y ofrece continuar, guardar y volver al menú,
 /// o guardar y salir. Sigue procesando con el juego pausado (ProcessMode Always).
+/// Esc ya no pausa: cierra el juego (lo pide la Demo Final; lo maneja GameFlow). Con la pausa
+/// abierta, Esc la cierra.
 /// </summary>
 public partial class PauseMenu : CanvasLayer
 {
@@ -12,9 +14,6 @@ public partial class PauseMenu : CanvasLayer
 	[Export] public Button ResumeButton;
 	[Export] public Button MenuButton;
 	[Export] public Button QuitButton;
-
-	[ExportGroup("Escenas")]
-	[Export(PropertyHint.File, "*.tscn")] public string MainMenuScene = "res://UI/MainMenu.tscn";
 
 	public bool IsOpen => Panel != null && Panel.Visible;
 
@@ -48,15 +47,21 @@ public partial class PauseMenu : CanvasLayer
 	// Solo lee el input (patrón de la clase 8: ProcessInput separado de UpdateState).
 	public override void _UnhandledInput(InputEvent @event)
 	{
-		if (@event.IsActionPressed("ui_cancel"))
+		if (@event.IsActionPressed("pause"))
 		{
-			HandleCancel();
+			TogglePause();
+			GetViewport().SetInputAsHandled();
+		}
+		else if (IsOpen && @event.IsActionPressed("ui_cancel"))
+		{
+			// Esc con la pausa abierta la cierra; sin nada abierto, cierra el juego (GameFlow).
+			SetOpen(false);
 			GetViewport().SetInputAsHandled();
 		}
 	}
 
-	// Qué pasa al presionar Esc.
-	public void HandleCancel()
+	// Qué pasa al presionar P.
+	public void TogglePause()
 	{
 		if (IsOpen)
 		{
@@ -92,22 +97,11 @@ public partial class PauseMenu : CanvasLayer
 
 	private void OnMenuPressed()
 	{
-		SaveGame();
-		GetTree().Paused = false;
-		GetTree().ChangeSceneToFile(MainMenuScene);
+		GameFlow.ReturnToMainMenu(GetTree());
 	}
 
 	private void OnQuitPressed()
 	{
-		SaveGame();
-		GetTree().Quit();
-	}
-
-	private void SaveGame()
-	{
-		if (GetTree().GetFirstNodeInGroup("player") is Node3D player)
-		{
-			WorldState.Instance?.Save(player.GlobalPosition);
-		}
+		GameFlow.SaveAndQuit(GetTree());
 	}
 }

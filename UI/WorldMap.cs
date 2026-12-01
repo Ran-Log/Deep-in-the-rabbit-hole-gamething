@@ -201,7 +201,7 @@ public partial class WorldMap : CanvasLayer
 		Compass.QueueRedraw();
 	}
 
-	// La salida aparece en el mapa solo después de entrar a su sala.
+	// La salida aparece en el mapa solo después de entrar a su sala (o con el cheat F7).
 	private Vector2? KnownExitCell()
 	{
 		LevelDefinition level = GameData.CurrentLevel;
@@ -213,15 +213,12 @@ public partial class WorldMap : CanvasLayer
 
 		Vector2I room = level.ExitCoord();
 
-		if (room == Vector2I.Zero || !WorldState.Instance.IsRoomVisited(room))
+		if (room == Vector2I.Zero || !(Cheats.RevealExit || WorldState.Instance.IsRoomVisited(room)))
 		{
 			return null;
 		}
 
-		// Igual que Room: la salida va en el centro interior de la sala (corrido una celda).
-		float spacing = RoomGenerator.RoomWidth * CellSize;
-		Vector3 exitWorld = new Vector3(room.X * spacing - CellSize * 0.5f, 0.0f, room.Y * spacing - CellSize * 0.5f);
-		return ToCell(exitWorld);
+		return ToCell(level.ExitWorldPosition(CellSize));
 	}
 
 	private Vector2 ToCell(Vector3 world)

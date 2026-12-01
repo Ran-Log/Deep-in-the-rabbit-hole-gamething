@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 
 /// <summary>
 /// Menú de la estación de mejora (GDD 2.1.4: "interacción sobre la estación, luego selección
@@ -63,7 +63,7 @@ public partial class UpgradeMenu : CanvasLayer
 		}
 	}
 
-	// Esc cierra este menú antes que abrir la pausa (este nodo va después de PauseMenu en main.tscn).
+	// Esc cierra este menú antes que cerrar el juego (GameFlow solo recibe el Esc que nadie usó).
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		if (IsOpen && @event.IsActionPressed("ui_cancel"))

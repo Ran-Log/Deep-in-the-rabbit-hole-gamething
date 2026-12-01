@@ -70,6 +70,14 @@ public partial class InventoryScreen : CanvasLayer
 			return;
 		}
 
+		// Esc cierra la mochila antes que el juego (GameFlow solo recibe el Esc que nadie usó).
+		if (@event.IsActionPressed("ui_cancel"))
+		{
+			SetOpen(false);
+			GetViewport().SetInputAsHandled();
+			return;
+		}
+
 		int slot = HotbarComponent.SlotPressed(@event);
 
 		if (slot >= 0)

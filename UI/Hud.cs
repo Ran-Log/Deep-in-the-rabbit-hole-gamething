@@ -42,7 +42,7 @@ public partial class Hud : CanvasLayer
 	[Export] public Color BlockedCrosshairColor = new Color(1.0f, 0.35f, 0.35f, 1.0f);
 
 	[ExportGroup("Debug")]
-	// FPS y cantidad de bloques. F4 lo alterna (solo en builds de debug).
+	// FPS, cheats activos y la decisión de la IA más cercana. F4 lo alterna.
 	[Export] public bool ShowDebug = false;
 
 	private DestructibleBlock watchedBlock;
@@ -198,9 +198,17 @@ public partial class Hud : CanvasLayer
 		if (ShowDebug)
 		{
 			int blockCount = BlockGrid.Instance?.BlockCount ?? 0;
-			// Los atajos de debug van acá y no en la ayuda (P): el jugador del ejecutable no los tiene.
-			DebugLabel.Text = $"FPS {Engine.GetFramesPerSecond():0}   Bloques {blockCount}\nF1 volar · F2 día/noche · F3 materiales{NearestEnemyLine()}";
+			DebugLabel.Text = $"FPS {Engine.GetFramesPerSecond():0} · Bloques {blockCount}\n"
+				+ "F1 volar · F2 día/noche · F3 recursos\n"
+				+ $"F6 vida infinita{OnOff(Cheats.GodMode)} · F7 ver salida{OnOff(Cheats.RevealExit)}\n"
+				+ "F8 siguiente nivel · F9 todo al máximo"
+				+ NearestEnemyLine();
 		}
+	}
+
+	private static string OnOff(bool on)
+	{
+		return on ? " (ON)" : "";
 	}
 
 	// Para mostrar la IA en la demo: qué decidió el enemigo más cercano y cuántos pasos de A* le quedan.
@@ -234,7 +242,7 @@ public partial class Hud : CanvasLayer
 		}
 
 		EnemyBehavior ai = nearest.Behavior;
-		return $"\nIA: {nearest.DisplayName} a {nearestDistance:0} m → {ai.CurrentAction} (A*: {ai.PathStepsLeft} pasos)";
+		return $"\nIA: {nearest.DisplayName} a {nearestDistance:0} m » {ai.CurrentAction} (A*: {ai.PathStepsLeft} pasos)";
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -244,7 +252,7 @@ public partial class Hud : CanvasLayer
 			HelpPanel.Visible = !HelpPanel.Visible;
 		}
 
-		if (@event.IsActionPressed("debug_overlay") && OS.IsDebugBuild())
+		if (@event.IsActionPressed("debug_overlay"))
 		{
 			ShowDebug = !ShowDebug;
 		}
@@ -252,6 +260,12 @@ public partial class Hud : CanvasLayer
 		if (noteTimeLeft > 0.0f && (@event.IsActionPressed("ui_cancel") || @event.IsActionPressed("toggle_inventory")))
 		{
 			SetNoteVisible(false);
+
+			// Esc solo cierra la nota (si no, también cerraría el juego). Tab además abre la mochila.
+			if (@event.IsActionPressed("ui_cancel"))
+			{
+				GetViewport().SetInputAsHandled();
+			}
 		}
 	}
 

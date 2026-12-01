@@ -55,4 +55,13 @@ public partial class LevelDefinition : Resource
 
 		return Vector2I.Zero;
 	}
+
+	// Dónde queda la grieta en el mundo: en el centro interior de su sala (Room la corre una celda).
+	public Vector3 ExitWorldPosition(float cellSize)
+	{
+		Vector2I room = ExitCoord();
+		float spacing = RoomGenerator.RoomWidth * cellSize;
+
+		return new Vector3(room.X * spacing - cellSize * 0.5f, 0.0f, room.Y * spacing - cellSize * 0.5f);
+	}
 }

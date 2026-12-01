@@ -19,15 +19,12 @@ public partial class ExitCrack : Interactable
 	{
 		LevelDefinition level = GameData.CurrentLevel;
 
-		if (level == null || level.IsFinal || WorldState.Instance == null)
+		// Antes de recargar la escena: el AudioManager es un autoload, así que el sonido sigue.
+		if (level != null && !level.IsFinal)
 		{
-			GameEvents.CompleteLevel();
-			return;
+			EmitSignal(SignalName.Used);
 		}
 
-		// Antes de recargar la escena: el AudioManager es un autoload, así que el sonido sigue.
-		EmitSignal(SignalName.Used);
-		WorldState.Instance.AdvanceLevel();
-		GetTree().ReloadCurrentScene();
+		GameFlow.GoDeeper(GetTree());
 	}
 }
