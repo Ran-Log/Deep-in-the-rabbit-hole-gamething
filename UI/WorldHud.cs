@@ -13,7 +13,7 @@ public partial class WorldHud : CanvasLayer
 
 	[ExportGroup("Nodos de UI")]
 	[Export] public Label TimeLabel;
-	[Export] public Label CampLabel;
+	[Export] public StatBar CampBar;
 
 	public override void _Ready()
 	{
@@ -49,9 +49,6 @@ public partial class WorldHud : CanvasLayer
 
 	private void OnCampHealthChanged(int current, int max)
 	{
-		if (CampLabel != null)
-		{
-			CampLabel.Text = $"Campamento: {current}/{max}";
-		}
+		CampBar?.SetValue(current, max);
 	}
 }

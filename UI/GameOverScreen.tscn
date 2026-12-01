@@ -21,7 +21,7 @@ color = Color(0, 0, 0, 0.75)
 mouse_filter = 1
 visible = false
 
-[node name="Margin" type="MarginContainer" parent="Panel"]
+[node name="Margin" type="PanelContainer" parent="Panel"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5

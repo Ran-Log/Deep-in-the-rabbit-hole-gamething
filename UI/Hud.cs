@@ -22,8 +22,9 @@ public partial class Hud : CanvasLayer
 	[Export] public Label PromptLabel;
 	[Export] public Label MessageLabel;
 	[Export] public Label StatusLabel;
-	[Export] public Label HealthLabel;
-	[Export] public Label NeedsLabel;
+	[Export] public StatBar HealthBar;
+	[Export] public StatBar HungerBar;
+	[Export] public StatBar ThirstBar;
 	[Export] public Label BuildHintLabel;
 	[Export] public Control HelpPanel;
 	[Export] public Control NotePanel;
@@ -39,9 +40,6 @@ public partial class Hud : CanvasLayer
 	[Export] public Color TargetCrosshairColor = new Color(1.0f, 0.85f, 0.35f, 1.0f);
 	// Cuando el bloque apuntado pide un pico mejor.
 	[Export] public Color BlockedCrosshairColor = new Color(1.0f, 0.35f, 0.35f, 1.0f);
-
-	[ExportGroup("Colores de hambre y sed")]
-	[Export] public Color EmptyNeedColor = new Color(1.0f, 0.4f, 0.35f, 1.0f);
 
 	[ExportGroup("Debug")]
 	// FPS y cantidad de bloques. F4 lo alterna (solo en builds de debug).
@@ -353,22 +351,19 @@ public partial class Hud : CanvasLayer
 
 	private void OnHealthChanged(int current, int max)
 	{
-		if (HealthLabel != null)
-		{
-			HealthLabel.Text = $"Vida: {current}/{max}";
-		}
+		HealthBar?.SetValue(current, max);
 	}
 
-	// En rojo si alguna está en 0 (pierde vida y no corre).
+	// Cada barra se pone en alerta sola cuando queda poco (StatBar.LowFraction).
 	private void RefreshNeeds(int current = 0, int max = 0)
 	{
-		if (NeedsLabel == null || Hunger == null || Thirst == null)
+		if (Hunger == null || Thirst == null)
 		{
 			return;
 		}
 
-		NeedsLabel.Text = $"Hambre: {Hunger.Current}   Sed: {Thirst.Current}";
-		NeedsLabel.Modulate = Hunger.IsEmpty || Thirst.IsEmpty ? EmptyNeedColor : Colors.White;
+		HungerBar?.SetValue(Hunger.Current, Hunger.MaxValue);
+		ThirstBar?.SetValue(Thirst.Current, Thirst.MaxValue);
 	}
 
 	private void OnTargetAcquired(DestructibleBlock block)

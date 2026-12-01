@@ -7,9 +7,9 @@ process_mode = 3
 layer = 20
 script = ExtResource("1_pause")
 Panel = NodePath("Panel")
-ResumeButton = NodePath("Panel/Center/Box/ResumeButton")
-MenuButton = NodePath("Panel/Center/Box/MenuButton")
-QuitButton = NodePath("Panel/Center/Box/QuitButton")
+ResumeButton = NodePath("Panel/Center/Frame/Box/ResumeButton")
+MenuButton = NodePath("Panel/Center/Frame/Box/MenuButton")
+QuitButton = NodePath("Panel/Center/Frame/Box/QuitButton")
 
 [node name="Panel" type="ColorRect" parent="."]
 visible = false
@@ -28,31 +28,34 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Box" type="VBoxContainer" parent="Panel/Center"]
+[node name="Frame" type="PanelContainer" parent="Panel/Center"]
+layout_mode = 2
+
+[node name="Box" type="VBoxContainer" parent="Panel/Center/Frame"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Panel/Center/Box"]
+[node name="Title" type="Label" parent="Panel/Center/Frame/Box"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 40
 text = "Pausa"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Panel/Center/Box"]
+[node name="ResumeButton" type="Button" parent="Panel/Center/Frame/Box"]
 custom_minimum_size = Vector2(300, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
 text = "Continuar"
 
-[node name="MenuButton" type="Button" parent="Panel/Center/Box"]
+[node name="MenuButton" type="Button" parent="Panel/Center/Frame/Box"]
 custom_minimum_size = Vector2(300, 44)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 18
 text = "Guardar y volver al menú"
 
-[node name="QuitButton" type="Button" parent="Panel/Center/Box"]
+[node name="QuitButton" type="Button" parent="Panel/Center/Frame/Box"]
 custom_minimum_size = Vector2(300, 44)
 layout_mode = 2
 size_flags_horizontal = 4
