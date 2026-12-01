@@ -22,6 +22,7 @@ WorldState="*res://Systems/WorldState.cs"
 GameEvents="*res://Shared/GameEvents.cs"
 SessionJournal="*res://Systems/SessionJournal.cs"
 AudioManager="*res://Systems/AudioManager.tscn"
+ShutdownCleanup="*res://Systems/ShutdownCleanup.cs"
 
 [display]
 
