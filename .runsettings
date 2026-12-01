@@ -7,6 +7,10 @@
     <MaxCpuCount>1</MaxCpuCount>
     <ResultsDirectory>./TestResults</ResultsDirectory>
     <TreatNoTestsAsError>true</TreatNoTestsAsError>
+    <!-- Los tests usan su propia partida nueva (WorldState.IsTestRun), no la del jugador. -->
+    <EnvironmentVariables>
+      <DITRH_TESTS>1</DITRH_TESTS>
+    </EnvironmentVariables>
   </RunConfiguration>
 
   <GdUnit4>

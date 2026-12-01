@@ -86,10 +86,7 @@ public class HandTest
 
 		WorldState world = WorldState.Instance;
 
-		if (world.GetItemCount(ItemCatalog.Food) == 0)
-		{
-			AssertThat(world.TryAddItem(ItemCatalog.Food)).IsTrue();
-		}
+		TestInventory.EnsureAtLeast(ItemCatalog.Food, 1);
 
 		int foodBefore = world.GetItemCount(ItemCatalog.Food);
 		int hungerBefore = hunger.Current;

@@ -33,7 +33,7 @@ public class CampTest
 	public async Task RepararGastaPiedraYCura()
 	{
 		CampCore core = await LoadCampCore();
-		WorldState.Instance.TryAddItem(StoneId, 3);
+		TestInventory.EnsureAtLeast(StoneId, core.RepairStoneCost);
 		int stoneBefore = WorldState.Instance.GetItemCount(StoneId);
 
 		core.Health.FullHeal();
@@ -49,7 +49,7 @@ public class CampTest
 	public async Task ConElCampamentoSanoNoSeGastaPiedra()
 	{
 		CampCore core = await LoadCampCore();
-		WorldState.Instance.TryAddItem(StoneId, 3);
+		TestInventory.EnsureAtLeast(StoneId, core.RepairStoneCost);
 		int stoneBefore = WorldState.Instance.GetItemCount(StoneId);
 
 		core.Health.FullHeal();
@@ -71,9 +71,12 @@ public class CampTest
 			core.Health.FullHeal();
 			AssertThat(core.Health.MaxHealth).IsEqual(GameData.Camp(1).MaxHealth);
 
-			world.TryAddItem(StoneId, 10);
-			world.TryAddItem(IronId, 4);
 			var campRow = UpgradeTable.Options(new PlayerEquipment())[3];
+
+			foreach (var (itemId, amount) in campRow.Cost)
+			{
+				TestInventory.EnsureAtLeast(itemId, amount);
+			}
 
 			AssertThat(UpgradeTable.TryBuy(campRow, null, out _)).IsTrue();
 			AssertThat(world.CampLevel).IsEqual(2);
@@ -156,10 +159,7 @@ public class CampTest
 		await runner.AwaitIdleFrame();
 
 		// Desde la 202d la trampa se fabrica en la estación y se coloca como ítem.
-		if (WorldState.Instance.GetItemCount(ItemCatalog.Trap) == 0)
-		{
-			AssertThat(WorldState.Instance.TryAddItem(ItemCatalog.Trap)).IsTrue();
-		}
+		TestInventory.EnsureAtLeast(ItemCatalog.Trap, 1);
 
 		AssertThat(placer.CanPlace(new Vector3I(2, 0, 2), true, out _)).IsTrue();
 		AssertThat(placer.CanPlace(new Vector3I(20, 0, 20), true, out _)).IsFalse();
