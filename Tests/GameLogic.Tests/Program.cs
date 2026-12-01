@@ -374,6 +374,87 @@ Check("armadura: el golpe se resiste si no la supera", CombatRules.IsResisted(2,
 		withHole.All(r => !(r.MinX < -1f && -1f < r.MaxX && r.MinZ < -1f && -1f < r.MaxZ)));
 }
 
+// --- Hotbar (spec 202b) ---
+
+{
+	var hotbar = new Hotbar();
+
+	Check("hotbar: partida nueva con el pico en la casilla 1", hotbar.Get(0) == ItemCatalog.Pickaxe);
+	Check("hotbar: partida nueva con la casilla 1 seleccionada", hotbar.Selected == 0 && hotbar.SelectedId == ItemCatalog.Pickaxe);
+	Check("hotbar: partida nueva con las otras 5 vacías", Enumerable.Range(1, 5).All(i => hotbar.Get(i) == null));
+}
+
+{
+	var hotbar = new Hotbar();
+	hotbar.Select(3);
+
+	Check("hotbar: se puede seleccionar una casilla vacía", hotbar.Selected == 3);
+	Check("hotbar: con una casilla vacía la mano está vacía", hotbar.SelectedId == null);
+
+	hotbar.Select(-1);
+	hotbar.Select(Hotbar.Size);
+	Check("hotbar: seleccionar fuera de rango no cambia nada", hotbar.Selected == 3);
+}
+
+{
+	var hotbar = new Hotbar();
+	hotbar.Assign(2, ItemCatalog.Food);
+
+	Check("hotbar: asignar pone el ítem en esa casilla", hotbar.Get(2) == ItemCatalog.Food);
+	Check("hotbar: SlotOf encuentra el ítem asignado", hotbar.SlotOf(ItemCatalog.Food) == 2);
+	Check("hotbar: SlotOf de algo que no está es -1", hotbar.SlotOf(ItemCatalog.Water) == -1);
+
+	hotbar.Assign(4, ItemCatalog.Food);
+	Check("hotbar: reasignar mueve el ítem a la casilla nueva", hotbar.Get(4) == ItemCatalog.Food);
+	Check("hotbar: reasignar no deja una copia en la casilla vieja", hotbar.Get(2) == null);
+
+	hotbar.Assign(0, "Stone");
+	Check("hotbar: asignar sobre una casilla ocupada la reemplaza", hotbar.Get(0) == "Stone");
+	Check("hotbar: lo reemplazado sale de la hotbar", hotbar.SlotOf(ItemCatalog.Pickaxe) == -1);
+
+	hotbar.Assign(Hotbar.Size, ItemCatalog.Water);
+	Check("hotbar: asignar fuera de rango no hace nada", hotbar.SlotOf(ItemCatalog.Water) == -1);
+}
+
+{
+	Check("hotbar: el pico siempre se puede usar", Hotbar.IsUsable(ItemCatalog.Pickaxe, 0, hasSword: false));
+	Check("hotbar: la espada solo si ya se forjó", Hotbar.IsUsable(ItemCatalog.Sword, 0, hasSword: true) && !Hotbar.IsUsable(ItemCatalog.Sword, 0, hasSword: false));
+	Check("hotbar: la comida solo si queda en la mochila", Hotbar.IsUsable(ItemCatalog.Food, 1, false) && !Hotbar.IsUsable(ItemCatalog.Food, 0, false));
+	Check("hotbar: una casilla vacía no se puede usar", !Hotbar.IsUsable(null, 5, true));
+}
+
+{
+	var hotbar = new Hotbar();
+	hotbar.Assign(1, ItemCatalog.Sword);
+	hotbar.Assign(5, "Coal");
+	hotbar.Select(5);
+
+	var list = hotbar.ToList();
+	Check("hotbar: ToList tiene siempre 6 entradas", list.Count == Hotbar.Size);
+	Check("hotbar: ToList usa \"\" para las vacías", list.Count == Hotbar.Size && list[2] == "" && list[0] == ItemCatalog.Pickaxe);
+
+	var restored = Hotbar.FromList(list, hotbar.Selected);
+	Check("hotbar: ida y vuelta conserva las casillas", restored.Get(1) == ItemCatalog.Sword && restored.Get(5) == "Coal" && restored.Get(2) == null);
+	Check("hotbar: ida y vuelta conserva la seleccionada", restored.Selected == 5);
+
+	Check("hotbar: guardado viejo (sin hotbar) carga una nueva", Hotbar.FromList(null, 0).Get(0) == ItemCatalog.Pickaxe);
+	Check("hotbar: selección guardada fuera de rango queda en 0", Hotbar.FromList(list, 9).Selected == 0);
+}
+
+{
+	var state = new WorldSaveState();
+	state.Hotbar.Assign(2, ItemCatalog.Water);
+	state.Hotbar.Select(2);
+
+	string json = JsonSerializer.Serialize(state.ToDto(0, 0, 0));
+	WorldSaveState restored = WorldSaveState.FromDto(JsonSerializer.Deserialize<WorldSaveData>(json));
+
+	Check("hotbar: el guardado en JSON conserva la hotbar", restored.Hotbar.Get(2) == ItemCatalog.Water && restored.Hotbar.Selected == 2);
+
+	restored.StartNextLevel();
+	Check("hotbar: bajar de nivel conserva la hotbar", restored.Hotbar.Get(2) == ItemCatalog.Water);
+}
+
 Console.WriteLine();
 Console.WriteLine($"{total - failures}/{total} tests OK");
 

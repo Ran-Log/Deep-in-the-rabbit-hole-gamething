@@ -1,0 +1,86 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/HotbarSlot.cs" id="1_slot"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_normal"]
+bg_color = Color(0, 0, 0, 0.55)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.25)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selected"]
+bg_color = Color(0.12, 0.1, 0.06, 0.8)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.82, 0.35, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="HotbarSlot" type="PanelContainer" node_paths=PackedStringArray("Icon", "NumberLabel", "CountLabel")]
+custom_minimum_size = Vector2(44, 44)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_normal")
+script = ExtResource("1_slot")
+Icon = NodePath("IconMargin/Icon")
+NumberLabel = NodePath("Labels/NumberLabel")
+CountLabel = NodePath("Labels/CountLabel")
+NormalStyle = SubResource("StyleBoxFlat_normal")
+SelectedStyle = SubResource("StyleBoxFlat_selected")
+
+[node name="IconMargin" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 7
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 7
+
+[node name="Icon" type="TextureRect" parent="IconMargin"]
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Labels" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NumberLabel" type="Label" parent="Labels"]
+layout_mode = 0
+offset_left = 3.0
+offset_top = -1.0
+offset_right = 15.0
+offset_bottom = 15.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 10
+text = "1"
+
+[node name="CountLabel" type="Label" parent="Labels"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -30.0
+offset_top = -16.0
+offset_right = -3.0
+offset_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 11
+horizontal_alignment = 2

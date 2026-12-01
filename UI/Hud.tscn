@@ -217,17 +217,14 @@ text = "[P] Controles"
 
 [node name="HelpPanel" type="PanelContainer" parent="."]
 visible = false
-anchors_preset = 6
+anchors_preset = 1
 anchor_left = 1.0
-anchor_top = 0.5
 anchor_right = 1.0
-anchor_bottom = 0.5
 offset_left = -330.0
-offset_top = -200.0
+offset_top = 8.0
 offset_right = -12.0
-offset_bottom = 200.0
+offset_bottom = 400.0
 grow_horizontal = 0
-grow_vertical = 2
 mouse_filter = 2
 
 [node name="Margin" type="MarginContainer" parent="HelpPanel"]
@@ -240,6 +237,7 @@ theme_override_constants/margin_bottom = 10
 
 [node name="HelpLabel" type="Label" parent="HelpPanel/Margin"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "CONTROLES   [P] cerrar
 
 WASD — moverse      Shift — correr
@@ -248,8 +246,9 @@ V — 1ª / 3ª persona  Rueda — zoom (3ª)
 R — cambiar hombro (3ª persona)
 
 Clic izq. (mantener) — minar / atacar
+1–6 — elegir casilla de la hotbar
 E — usar (cama, cofre, barril, fogata, estación, antorcha)
-Tab — mochila (usar / soltar)
+Tab — mochila (mouse encima + 1–6 = a la hotbar)
 M — mapa      J — diario de objetivos
 Q — comer una ración
 F — beber de la cantimplora
@@ -257,9 +256,4 @@ L — lámpara del casco
 B — construir (1 barricada, 2 antorcha, 3 trampa)
 F5 — guardar partida
 Esc — pausa
-
-DEBUG (solo en el editor)
-F1 — volar / atravesar bloques
-F2 — cambiar día / noche
-F3 — dar materiales
-F4 — FPS"
+F4 — datos de debug (solo en el editor)"

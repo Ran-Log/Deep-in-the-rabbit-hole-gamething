@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://6xin2jvu77uf" path="res://UI/GameOverScreen.cs" id="1_gameover"]
 
 [node name="GameOverScreen" type="CanvasLayer" node_paths=PackedStringArray("Panel", "TitleLabel", "SubtitleLabel", "RestartButton", "NewGameButton")]
+layer = 10
 script = ExtResource("1_gameover")
 Panel = NodePath("Panel")
 TitleLabel = NodePath("Panel/Margin/VBoxContainer/Label")

@@ -80,6 +80,8 @@ public sealed class WorldSaveState
 	// Lo que el jugador ya vio (fog of war). Es del nivel: al bajar se empieza en blanco.
 	public MapMemory Map { get; } = new();
 
+	public Hotbar Hotbar { get; private set; } = new();
+
 	// Trampas del campamento: celda → usos que le quedan (se gastan al pinchar).
 	private readonly Dictionary<(int X, int Y, int Z), int> placedTraps = new();
 
@@ -244,6 +246,8 @@ public sealed class WorldSaveState
 			CurrentLevel = CurrentLevel,
 			Health = new Dictionary<string, int>(healthById),
 			MapCells = Map.ToFlatList(),
+			Hotbar = Hotbar.ToList(),
+			HotbarSelected = Hotbar.Selected,
 		};
 
 		foreach (var chest in openedChests)
@@ -322,6 +326,7 @@ public sealed class WorldSaveState
 		}
 
 		state.Map.LoadFlatList(dto.MapCells);
+		state.Hotbar = Hotbar.FromList(dto.Hotbar, dto.HotbarSelected);
 
 		foreach (var chest in dto.OpenedChests)
 		{
